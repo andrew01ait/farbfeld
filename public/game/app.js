@@ -638,8 +638,10 @@ function observeVariantEvents(g){
 function render(center=false){
   if(!room||!['home','room'].includes(screen))reactionOverlay.receiveRoom([],'');
   const previous=boardView.snapshot(),oldFocus=document.activeElement?.dataset?.action,oldI=document.activeElement?.dataset?.i;
-  const g=currentGame(),bonusPanelKey=g?resultContext()+':'+(g.gameId||'local')+':'+myPid(g):'',oldBonusPanel=$('.bonus-panel');
-  let keepBonusOpen=oldBonusPanel?.dataset.stateKey===bonusPanelKey&&oldBonusPanel.querySelector('details')?.open;
+  const g=currentGame(),featurePanelKey=g?resultContext()+':'+(g.gameId||'local')+':'+myPid(g):'',oldBonusPanel=$('.bonus-panel');
+  let keepBonusOpen=oldBonusPanel?.dataset.stateKey===featurePanelKey&&oldBonusPanel.querySelector('details')?.open;
+  const oldAirstrikePanel=$('#airstrike-panel'),sameAirstrikePanel=oldAirstrikePanel?.dataset.stateKey===featurePanelKey;
+  const focusAirstrikeSummary=sameAirstrikePanel&&oldAirstrikePanel.firstElementChild===document.activeElement;
   if(g)observeLeave(g);const freshMines=g?observeMineBlasts(g):[],freshVariants=g?observeVariantEvents(g):{};
   const completed=g&&['game','room','direct'].includes(screen)?featureCompletionNotice.observe(g,myPid(g),resultContext()):new Set();
   if(completed.has('battle'))battleMapOpen=false;
@@ -651,7 +653,12 @@ function render(center=false){
   if(g){if(inspectPid!==null&&!mayInspect(g,inspectPid,myPid(g)))inspectPid=null;colorBanner=announceColors(g);treasureBanner=announceBonusFields(g);announceMineReady(g);}
   app.innerHTML=`<div class="app-shell ${awaiting?'awaiting-game':''} ${g&&screen!=='home'?'game-screen':''} ${g?.status==='finished'&&screen!=='home'?'finished-game':''} ${g?.mode==='computer'?'computer-game':''} ${g?.variants?'variants-game':''} ${g?.players.length>1?'compact-game':''} ${g?.phase==='choose'&&screen!=='home'&&!handover&&inspectPid===null?'choosing-game':''}">${header()}${updateNotice()}${screen==='home'?home():g?gameHTML(g):screen==='direct'?directLobbyHTML():lobbyHTML()}</div>`;
   if(screen==='home')savedRoomsMarkup=savedRoomsHTML();
-  const bonusPanel=$('.bonus-panel');if(bonusPanel){bonusPanel.dataset.stateKey=bonusPanelKey;const details=bonusPanel.querySelector('details');if(details&&keepBonusOpen)details.open=true;}
+  const bonusPanel=$('.bonus-panel');if(bonusPanel){bonusPanel.dataset.stateKey=featurePanelKey;const details=bonusPanel.querySelector('details');if(details&&keepBonusOpen)details.open=true;}
+  const airstrikePanel=$('#airstrike-panel');if(airstrikePanel){
+   airstrikePanel.dataset.stateKey=featurePanelKey;
+   if(sameAirstrikePanel)airstrikePanel.open=oldAirstrikePanel.open;
+   if(focusAirstrikeSummary)airstrikePanel.firstElementChild.focus({preventScroll:true});
+  }
   const players=$('.players'),taking=players?.querySelector('.viewed.is-turn')||players?.querySelector('.is-turn');
   if(players&&taking){const strip=players.getBoundingClientRect(),chip=taking.getBoundingClientRect();if(chip.left<strip.left||chip.right>strip.right)players.scrollLeft+=chip.left-strip.left;}
   syncChoicePanel();
@@ -954,7 +961,7 @@ function startAnimationGame(createAnimationReview){
   return {left:window.scrollX,top:window.scrollY,pid:inspectPid,
    boardLeft:$('#board-scroll')?.scrollLeft??0,boardScale:boardView.scale,
    battleOpen:$('#battle-map')?.open,shotLeft:shotMapView.scroll?.scrollLeft??0,shotScale:shotMapView.scale,
-   objectivesOpen:$('#objectives-panel')?.open,hiddenMineOpen:$('#hidden-mine-panel')?.open,bonusOpen:$('.bonus-panel details')?.open};
+   objectivesOpen:$('#objectives-panel')?.open,hiddenMineOpen:$('#hidden-mine-panel')?.open,airstrikeOpen:$('#airstrike-panel')?.open,bonusOpen:$('.bonus-panel details')?.open};
  }
  function reset(view){
   if(dialog.open)closeModal();
@@ -970,6 +977,7 @@ function startAnimationGame(createAnimationReview){
   render(true);
   if(view){
    if(view.bonusOpen&&$('.bonus-panel details'))$('.bonus-panel details').open=true;
+   if(view.airstrikeOpen&&$('#airstrike-panel'))$('#airstrike-panel').open=true;
    boardView.zoom(view.boardScale);if(boardView.scroll)boardView.scroll.scrollLeft=view.boardLeft;
    if(view.battleOpen){shotMapView.zoom(view.shotScale);if(shotMapView.scroll)shotMapView.scroll.scrollLeft=view.shotLeft;}
    window.scrollTo({left:view.left,top:view.top,behavior:'instant'});

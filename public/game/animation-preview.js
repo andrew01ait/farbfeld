@@ -118,7 +118,7 @@ export function mountAnimationPreview(element,{mark='×',patterns=false}={}){
   else{
    const game=rollGame(createGame(['Du','Mitspieler'],'local',[],{mines:true}),()=>0);
    game.mines.unlocked[0]=play;
-   stage.innerHTML='<div inert>'+mineControlsHtml(game,{highlight:play})+'</div>';
+   stage.innerHTML='<div inert>'+mineControlsHtml(game,{highlight:play,open:true})+'</div>';
   }
  }
  const onSelect=()=>show(false);

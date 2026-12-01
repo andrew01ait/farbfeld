@@ -61,12 +61,18 @@ function mineStatusTableHtml(game,own,ownCanAim,concealed){
  return '<div class="mine-status-body"><table class="mine-status-table" aria-label="Luftangriffe je Person"><thead><tr><th scope="col">Person</th>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 
-export function mineControlsHtml(game,{highlight=false,own=0,available=true,damage=null}={}){
+export function mineControlsHtml(game,{highlight=false,own=0,available=true,damage=null,open=false}={}){
  if(!minesEnabled(game)||!game.players[own]||game.status!=='playing'&&!damage)return '';
  const playing=game.status==='playing',concealed=game.hiddenScores&&playing;
  const charge=playing&&!game.players[own].left?readyMineCharge(game,own):undefined;
  const canAim=Boolean(charge&&available&&canUseMine(game,own));
  const spent=mineAttackCount(game,own),reward=concealed||!spent?null:'−'+spent*MINE_COST;
+ let summary='Du · kein Angriff bereit';
+ if(charge){
+  const ready=mineCharges(game,own).filter(slot=>slot.unlocked&&!slot.used).length;
+  summary='Du · '+ready+' '+(canAim?'jetzt einsetzbar':'bereit beim Zug');
+ }else if(damage)summary='Schaden auf diesem Spielfeld';
+ else if(spent)summary='Du · '+spent+' eingesetzt';
  const attack=mineBlasts(game).findLast(b=>b.by===own),count=attack&&!concealed?mineBlastTargets(attack).reduce((n,t)=>n+t.cells.length,0):null;
  const onAttackReport=damage?.by===own&&count===damage.cells.length;
  const target=Number.isInteger(attack?.target)?' · '+coordinate(attack.target):'';
@@ -75,7 +81,7 @@ export function mineControlsHtml(game,{highlight=false,own=0,available=true,dama
  const actionLabel='Ziel wählen'+(charge&&mineCoverageEnabled(game)?' · '+mineChargeLabel(charge):'');
  const action=charge?'<div class="mine-status-action"><button class="primary mine-aim" data-action="mine-aim"'+(canAim?'':' disabled')+' aria-label="'+actionLabel+' · '+MINE_COST+' Punkte Einsatz">'+actionLabel+'</button></div>':'';
 
- return '<section class="mine-controls mine-status-card'+(charge?' mine-ready':'')+(charge&&highlight?' mine-new':'')+'" aria-label="Luftangriff"><div class="feature-heading">'+featureHeading('mines','Luftangriff','',{reward})+'</div>'+status+action+last+(onAttackReport?'':mineDamageSummaryHtml(damage))+'</section>';
+ return '<section class="mine-controls mine-status-card'+(charge?' mine-ready':'')+(charge&&highlight?' mine-new':'')+'" aria-label="Luftangriff"><details id="airstrike-panel"'+(open?' open':'')+'><summary class="feature-heading feature-summary">'+featureHeading('mines','Luftangriff',summary,{reward,fold:true})+'</summary>'+status+(canAim?'':action)+last+(onAttackReport?'':mineDamageSummaryHtml(damage))+'</details>'+(canAim?action:'')+'</section>';
 }
 export function mineLobbyHtml(enabled,host,action,available=true,missing=[],coverage=true){return '<section class="hidden-option"><span class="setup-icon" aria-hidden="true">'+setupOptionIcon('mines')+'</span><div class="setup-copy"><strong>Luftangriff '+(enabled?'aktiviert':'ausgeschaltet')+'</strong><p>'+(coverage?'Bis zu zwei je Person':'Einmal je Person')+' · je −5 Punkte · ein Zielfeld gegen alle Gegner.</p>'+(!available?'<p class="board-help">'+(missing.length?esc(missing.join(', '))+': ':'')+'Alle Apps benötigen Version 1.17.0 oder neuer.</p>':!coverage?'<p class="board-help">Für die zweite Freischaltung brauchen alle Apps Farbfeld 1.33.0.</p>':'')+'</div>'+(host?'<button class="toggle '+(enabled?'on':'')+'" role="switch" aria-label="Luftangriff" aria-checked="'+enabled+'" data-action="'+action+'"'+(available||enabled?'':' disabled')+'></button>':'')+'</section>';}
 

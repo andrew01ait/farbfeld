@@ -6,6 +6,8 @@ Treffer, leeres Ziel und Freigabeimpuls lassen sich unter **Hilfe & Diagnose →
 
 ## Karte und Hilfe
 
+Tippe auf **Luftangriff**, um die Tabelle und die Berichte aufzuklappen. Die Karte startet eingeklappt und zeigt im Kopf den eigenen Status. **Ziel wählen** bleibt sichtbar, solange du angreifen kannst. Das Fragezeichen öffnet die Hilfe.
+
 Unter **Luftangriff** steht **Du** in der ersten Zeile. Jede weitere Zeile nennt eine mitspielende Person. **Farbabschluss** und **70 Felder** haben eigene Spalten. **Jetzt einsetzbar** bedeutet, dass die Person ihre Würfel gerade wählen darf. **Bereit beim Zug** zeigt einen freigeschalteten Angriff für die eigene Würfelauswahl. Weitere Zustände sind **Gesperrt** und **Eingesetzt**. Bei verdeckten Punkten erscheint bei anderen **Verdeckt** in der Spalte **70 Felder**, bis der Angriff eingesetzt wurde.
 
 Das **?** erklärt die Freischaltungen der aktuellen Partie, die Zielwahl, die Punkte und die Markierungen. Bei einer Partie mit einzelnem Luftangriff steht nur die Freigabe nach dem Farbabschluss darin. Mit zwei möglichen Angriffen führt die Hilfe auch die Schwelle **70 Felder** auf.

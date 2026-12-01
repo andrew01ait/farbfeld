@@ -264,6 +264,20 @@ function airstrikeRows(html){
  ]);
 }
 
+test('Airstrike details start collapsed and keep the status, help and available target action visible',()=>{
+ const g=choosing();
+ const locked=mineControlsHtml(g);
+ assert.match(locked,/<details id="airstrike-panel"><summary[^>]*>[\s\S]*Luftangriff-Regeln anzeigen[\s\S]*Du · kein Angriff bereit<\/span><\/span><\/summary>/);
+ assert.match(mineControlsHtml(g,{open:true}),/<details id="airstrike-panel" open>/);
+ g.mines.unlocked[0]=true;
+ const ready=mineControlsHtml(g);
+ assert.match(ready,/Du · 1 jetzt einsetzbar/);
+ assert.match(ready,/<\/details><div class="mine-status-action"><button[^>]*data-action="mine-aim" aria-label="Ziel wählen · Farbabschluss/);
+ const waiting=mineControlsHtml(g,{available:false});
+ assert.match(waiting,/Du · 1 bereit beim Zug/);
+ assert.match(waiting,/data-action="mine-aim" disabled[\s\S]*<\/details><\/section>$/);
+});
+
 test('The airstrike table orders own and opponent charges by type and tells whose selection allows an attack now',()=>{
  const g=createGame(['Robin & Bea','Ich','Kim'],'room',[],{mines:true});
  g.phase='choose';g.active=0;g.mines.unlocked=[true,true,false];g.mines.coverage.unlocked=[false,true,false];
