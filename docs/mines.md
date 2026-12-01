@@ -6,7 +6,7 @@ Treffer, leeres Ziel und Freigabeimpuls lassen sich unter **Hilfe & Diagnose →
 
 ## Karte und Hilfe
 
-Der gemeinsame Kartenkopf zeigt Statuschips linksbündig unter dem Titel und die Hilfe in derselben Spalte wie die anderen Spielkarten. Die eigenen Freischaltungen bleiben sichtbar, die Mitspielenden lassen sich bei Platzmangel seitlich durchsehen. **Ziel wählen** steht bei Bereitschaft unter dem Kopf. Hilfe und Zielwahl haben mindestens 44 Pixel Antippfläche.
+Unter **Luftangriff** steht **Du** in der ersten Zeile. Jede weitere Zeile nennt eine mitspielende Person. **Farbabschluss** und **70 Felder** haben eigene Spalten. **Jetzt einsetzbar** bedeutet, dass die Person ihre Würfel gerade wählen darf. **Bereit beim Zug** zeigt einen freigeschalteten Angriff für die eigene Würfelauswahl. Weitere Zustände sind **Gesperrt** und **Eingesetzt**. Bei verdeckten Punkten erscheint bei anderen **Verdeckt** in der Spalte **70 Felder**, bis der Angriff eingesetzt wurde.
 
 Das **?** erklärt die Freischaltungen der aktuellen Partie, die Zielwahl, die Punkte und die Markierungen. Bei einer Partie mit einzelnem Luftangriff steht nur die Freigabe nach dem Farbabschluss darin. Mit zwei möglichen Angriffen führt die Hilfe auch die Schwelle **70 Felder** auf.
 
@@ -37,9 +37,9 @@ Bestätigte Schüsse/Versenkungen, exklusive Funde/Ladungen und mit einem Zug er
 
 ## Zielwahl und Fluganimation
 
-Die neutrale Box mit 32-Pixel-Flugzeugsymbol zeigt rechts die bisher eingesetzten eigenen Punkte. Der Abzug beträgt −5 P nach einem und −10 P nach zwei Angriffen und bleibt verdeckt, wenn die Punkte verdeckt sind. Die beiden Freischaltungen zeigen Gesperrt, Bereit oder Verbraucht mit Schloss, grünem Häkchen oder durchgestrichenem Kreis. Hilfe und Zielwahl behalten mindestens 44 Pixel Antippfläche; nur Bereitschaft erhält den grünen Akzent.
+Die Karte mit Flugzeugsymbol zeigt rechts die bisher eingesetzten eigenen Punkte. Der Abzug beträgt −5 P nach einem und −10 P nach zwei Angriffen und bleibt bei verdeckten Punkten verborgen. Hilfe und Zielwahl haben mindestens 44 Pixel Antippfläche. Der grüne Status zeigt, welcher Angriff gerade einsetzbar ist.
 
-**Ziel wählen** öffnet **Luftangriff einsetzen.** Raster zuerst: A–O, Zeilen 1–7, Antippen oder große Spalten-/Zeilenfelder in beliebiger Reihenfolge. Ein Zielkreuz markiert die gewählte Koordinate. Gestrichelte Nachbarn zeigen nur den möglichen Bereich; bei bekannt leerem offenem Ziel gibt es keinen Nachbarbereich. Niemand sagt die zufälligen Schadensnachbarn voraus. **H4 angreifen · −5 P** bestätigt das genaue Ziel; Abbrechen kostet nichts. Regeln stehen eingeklappt unter **So wirkt der Angriff**. Fokus, Rasterposition und geöffnete Regeln bleiben bei Zielwechsel erhalten. Während ausstehender Quittierung bleibt das Ziel fix und der Knopf zeigt Wird bestätigt ….
+**Ziel wählen** nennt bei zwei möglichen Freischaltungen den nächsten Angriff und öffnet **Luftangriff einsetzen.** Sind beide bereit, kommt der Farbabschluss zuerst. Im Raster A–O und Zeilen 1–7 kannst du antippen oder die Koordinatenfelder in beliebiger Reihenfolge verwenden. Ein Zielkreuz markiert die gewählte Koordinate. Gestrichelte Nachbarn zeigen den möglichen Bereich bei einem Treffer. **H4 angreifen · −5 P** bestätigt das genaue Ziel. Abbrechen kostet nichts. Die Regeln stehen unter **So wirkt der Angriff**. Fokus, Rasterposition und geöffnete Regeln bleiben bei Zielwechsel erhalten. Während ausstehender Quittierung bleibt das Ziel fix und der Knopf zeigt **Wird bestätigt …**.
 
 Erst die autoritative Bestätigung schließt den Dialog. Ein zellgebundenes Flugzeug fliegt 2,2 Sekunden diagonal über das Ziel. Die Bombe erreicht das Feld, bevor sich die Druckwellen ausbreiten. Nur bestätigte Felder animieren. Ein leeres Ziel zeigt eine blaue Welle und Kein Schaden. Die Zelleffekte enden nach drei Sekunden. Das obere Banner bleibt bis zu sechs Sekunden sichtbar. Bei reduzierter Bewegung bleibt die Meldung statisch.
 

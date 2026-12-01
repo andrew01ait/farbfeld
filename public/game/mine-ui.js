@@ -2,7 +2,7 @@ import {setupOptionHTML,setupOptionIcon,featureHeading,placementGridHTML,placeme
 import {hiddenMinesEnabled} from './variants.js';
 import {boardFor} from './boards.js';
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-import {BOARD,COLS,LABELS,MINE_COST,MINE_COVERAGE_CELLS,minesEnabled,mineCoverageEnabled,mineCharges,mineAttackCount,mineTargetView,mineBlasts,damageBlasts,mineBlastTargets,blastNeighbors,canUseMine} from './engine.js';
+import {BOARD,COLS,LABELS,MINE_COST,MINE_COVERAGE_CELLS,minesEnabled,mineCoverageEnabled,mineCharges,readyMineCharge,mineAttackCount,mineTargetView,mineBlasts,damageBlasts,mineBlastTargets,blastNeighbors,canAct,canUseMine} from './engine.js';
 export const MINE_ANIMATION_MS=3000;
 const AIRSTRIKE_IMPACT_MS=1450;
 // Keep the historical export and wire names for saved games and older peers.
@@ -33,27 +33,49 @@ export function hiddenMineStatusHtml(g,own=0,{open=false,damage=null}={}){
 }
 export const mineLostMark='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M7 12h10"/></svg>';
 export function mineSetupHtml(enabled=false){return setupOptionHTML({id:'mine-enabled',type:'mines',title:'Luftangriff',description:'Bis zu zwei je Person · je −5 Punkte · trifft alle Gegner.',checked:enabled,className:'mine-setup'});}
-const mineStateIcons={left:'<path d="m6 6 12 12M18 6 6 18"/>',locked:'<path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/>',ready:'<path d="m5 12 4 4L19 6"/>',used:'<circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/>'};
+const mineStateIcons={
+ locked:'<path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/>',
+ ready:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ active:'<path d="m5 12 4 4L19 6"/>',
+ used:'<circle cx="12" cy="12" r="9"/><path d="m5 5 14 14"/>',
+ concealed:'<path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M6.3 6.3A13 13 0 0 0 2 12s4 6 10 6a9 9 0 0 0 5.7-2.3M10 6a10 10 0 0 1 2-.2c6 0 10 6.2 10 6.2a17 17 0 0 1-2.3 2.7"/>',
+};
+const mineStateLabels={locked:'Gesperrt',ready:'Bereit beim Zug',active:'Jetzt einsetzbar',used:'Eingesetzt',concealed:'Verdeckt'};
 const mineStateIcon=kind=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+mineStateIcons[kind]+'</svg>';
 const mineChargeLabel=reason=>reason==='coverage'?MINE_COVERAGE_CELLS+' Felder':'Farbabschluss';
+
+function mineStatusTableHtml(game,own,ownCanAim,concealed){
+ const columns=mineCharges(game,own);
+ const opponents=game.players.map((_,pid)=>pid).filter(pid=>pid!==own);
+ const headings=columns.map(charge=>'<th scope="col">'+mineChargeLabel(charge.reason)+'</th>').join('');
+ const rows=[own,...opponents].map(pid=>{
+  const player=game.players[pid],isOwn=pid===own;
+  const canAim=isOwn?ownCanAim:canAct(game,pid);
+  const cells=player.left?'<td colspan="'+columns.length+'" class="mine-player-left">Ausgestiegen</td>':mineCharges(game,pid).map(charge=>{
+   const hidden=concealed&&!isOwn&&charge.reason==='coverage'&&!charge.used;
+   const kind=hidden?'concealed':charge.used?'used':!charge.unlocked?'locked':canAim?'active':'ready';
+   return '<td><span class="mine-state mine-state-'+kind+'">'+mineStateIcon(kind)+mineStateLabels[kind]+'</span></td>';
+  }).join('');
+  return '<tr'+(isOwn?' class="mine-own-row"':'')+'><th scope="row">'+(isOwn?'Du':esc(player.name))+'</th>'+cells+'</tr>';
+ }).join('');
+ return '<div class="mine-status-body"><table class="mine-status-table" aria-label="Luftangriffe je Person"><thead><tr><th scope="col">Person</th>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
 export function mineControlsHtml(game,{highlight=false,own=0,available=true,damage=null}={}){
- if(!minesEnabled(game)||game.status!=='playing'&&!damage)return '';
- const playing=game.status==='playing',expanded=mineCoverageEnabled(game),concealed=game.hiddenScores&&playing;
- const charges=pid=>mineCharges(game,pid).filter(charge=>!concealed||pid===own||charge.reason==='color'||charge.used);
- const state=pid=>game.players[pid].left?'left':charges(pid).some(charge=>charge.unlocked&&!charge.used)?'ready':charges(pid).every(charge=>charge.used)?'used':'locked';
- const ready=playing&&state(own)==='ready',labels={left:'ausgestiegen',locked:'gesperrt',ready:'bereit – jetzt freigeschaltet',used:'bereits eingesetzt'};
- const chip=(label,kind,title,ownChip=false)=>'<span class="mine-state mine-state-'+kind+(ownChip&&kind==='ready'?' mine-ready-badge':'')+'" title="'+esc(title+': '+labels[kind])+'" aria-label="'+esc(title+': '+labels[kind])+'"><b>'+esc(label)+'</b>'+mineStateIcon(kind)+'</span>';
- const ownStatus=expanded&&!game.players[own].left?charges(own).map(charge=>chip(charge.reason==='color'?'Farbe':mineChargeLabel(charge.reason),charge.used?'used':charge.unlocked?'ready':'locked',mineChargeLabel(charge.reason),true)).join(''):chip({left:'Ausgestiegen',locked:'Gesperrt',ready:'Bereit',used:'Verbraucht'}[state(own)],state(own),'Dein Luftangriff',true);
- const opponents=game.players.map((p,pid)=>pid===own?'':chip(p.name,state(pid),p.name)).join('');
+ if(!minesEnabled(game)||!game.players[own]||game.status!=='playing'&&!damage)return '';
+ const playing=game.status==='playing',concealed=game.hiddenScores&&playing;
+ const charge=playing&&!game.players[own].left?readyMineCharge(game,own):undefined;
+ const canAim=Boolean(charge&&available&&canUseMine(game,own));
  const spent=mineAttackCount(game,own),reward=concealed||!spent?null:'−'+spent*MINE_COST;
  const attack=mineBlasts(game).findLast(b=>b.by===own),count=attack&&!concealed?mineBlastTargets(attack).reduce((n,t)=>n+t.cells.length,0):null;
  const onAttackReport=damage?.by===own&&count===damage.cells.length;
  const target=Number.isInteger(attack?.target)?' · '+coordinate(attack.target):'';
  const last=attack?'<p class="mine-last-attack"><strong>Dein Angriff'+target+'</strong><span>'+(concealed?'Ergebnis verdeckt':count?removedCrosses(count)+(game.players.length>2?' insgesamt':''):'Kein Treffer')+(Number.isSafeInteger(attack.round)?' · Wurf '+attack.round:'')+'</span>'+(onAttackReport?mineMarkerDetailsHtml(damage):'')+'</p>':'';
- const status=playing?'<span class="mine-status-states"><span class="mine-own-states" role="group" aria-label="Deine Freischaltungen">'+ownStatus+'</span><span class="mine-state-list" role="group" aria-label="Freischaltungen der Mitspielenden" tabindex="0">'+opponents+'</span></span>':'';
- const action=ready?'<div class="mine-status-action"><button class="primary mine-aim" data-action="mine-aim"'+(available&&canUseMine(game,own)?'':' disabled')+' aria-label="Luftangriffsziel wählen, fünf Punkte Einsatz">Ziel wählen</button></div>':'';
+ const status=playing?mineStatusTableHtml(game,own,canAim,concealed):'';
+ const actionLabel='Ziel wählen'+(charge&&mineCoverageEnabled(game)?' · '+mineChargeLabel(charge):'');
+ const action=charge?'<div class="mine-status-action"><button class="primary mine-aim" data-action="mine-aim"'+(canAim?'':' disabled')+' aria-label="'+actionLabel+' · '+MINE_COST+' Punkte Einsatz">'+actionLabel+'</button></div>':'';
 
- return '<section class="mine-controls mine-status-card'+(ready?' mine-ready':'')+(ready&&highlight?' mine-new':'')+'" aria-label="Luftangriff"><div class="feature-heading">'+featureHeading('mines','Luftangriff','',{reward,extra:status})+'</div>'+action+last+(onAttackReport?'':mineDamageSummaryHtml(damage))+'</section>';
+ return '<section class="mine-controls mine-status-card'+(charge?' mine-ready':'')+(charge&&highlight?' mine-new':'')+'" aria-label="Luftangriff"><div class="feature-heading">'+featureHeading('mines','Luftangriff','',{reward})+'</div>'+status+action+last+(onAttackReport?'':mineDamageSummaryHtml(damage))+'</section>';
 }
 export function mineLobbyHtml(enabled,host,action,available=true,missing=[],coverage=true){return '<section class="hidden-option"><span class="setup-icon" aria-hidden="true">'+setupOptionIcon('mines')+'</span><div class="setup-copy"><strong>Luftangriff '+(enabled?'aktiviert':'ausgeschaltet')+'</strong><p>'+(coverage?'Bis zu zwei je Person':'Einmal je Person')+' · je −5 Punkte · ein Zielfeld gegen alle Gegner.</p>'+(!available?'<p class="board-help">'+(missing.length?esc(missing.join(', '))+': ':'')+'Alle Apps benötigen Version 1.17.0 oder neuer.</p>':!coverage?'<p class="board-help">Für die zweite Freischaltung brauchen alle Apps Farbfeld 1.33.0.</p>':'')+'</div>'+(host?'<button class="toggle '+(enabled?'on':'')+'" role="switch" aria-label="Luftangriff" aria-checked="'+enabled+'" data-action="'+action+'"'+(available||enabled?'':' disabled')+'></button>':'')+'</section>';}
 
@@ -61,12 +83,18 @@ export function mineHelpHtml(game){
  const unlock=(!game||mineCoverageEnabled(game))?`
   <p>Du kannst bis zu zwei Luftangriffe einsetzen. Jede Bedingung schaltet einmal einen Angriff frei.</p>
   <ul class="mine-help-unlocks">
-   <li><b>Farbe</b> – Ein Gegner hat alle Felder einer Farbe angekreuzt. Der Abschluss zählt bei der gemeinsamen Wertung des Wurfs.</li>
+   <li><b>Farbabschluss</b> – Ein Gegner hat alle Felder einer Farbe angekreuzt. Der Abschluss zählt bei der gemeinsamen Wertung des Wurfs.</li>
    <li><b>${mineChargeLabel('coverage')}</b> – Ein Gegner hat nach einem bestätigten Zug mindestens ${MINE_COVERAGE_CELLS} von ${BOARD.length} Feldern angekreuzt.${hiddenMinesEnabled(game)?' Ausgelöste Minen werden vorher ausgewertet.':''}</li>
   </ul>`:'<p>In dieser Partie hat jede Person einen Luftangriff. Er wird frei, sobald der Farbabschluss eines Gegners bei der gemeinsamen Wertung des Wurfs zählt.</p>';
- const states=[['locked','Gesperrt'],['ready','Bereit'],['used','Verbraucht']].map(([kind,label])=>'<li class="mine-state mine-state-'+kind+'">'+mineStateIcon(kind)+label+'</li>').join('');
+ const stateKinds=['locked','ready','active','used'];
+ const concealCoverage=game?.hiddenScores&&mineCoverageEnabled(game);
+ if(concealCoverage)stateKinds.push('concealed');
+ const states=stateKinds.map(kind=>'<li class="mine-state mine-state-'+kind+'">'+mineStateIcon(kind)+mineStateLabels[kind]+'</li>').join('');
  return `<div class="mine-help-content">
-  <section><h3>Wann ist ein Angriff bereit?</h3>${unlock}<ul class="mine-help-states" aria-label="Status der Freischaltungen">${states}</ul></section>
+  <section><h3>Wer kann wann angreifen?</h3>
+   <p>Links steht, wem der Angriff gehört. Ein bereiter Angriff kann eingesetzt werden, sobald diese Person ihre Würfel wählen darf.</p>
+   ${unlock}<ul class="mine-help-states" aria-label="Status der Freischaltungen">${states}</ul>
+   ${concealCoverage?'<p>Bei anderen bleibt der Status für 70 Felder bis zum Einsatz verdeckt.</p>':''}</section>
   <section><h3>Ziel wählen und angreifen</h3>
    <p>Tippe während deiner Auswahl auf <b>Ziel wählen</b>. Dieselbe Koordinate gilt für alle aktiven Gegner. Bei einem Treffer verschwinden das Kreuz im Zielfeld und bis zu fünf Kreuze in Nachbarfeldern, auch diagonal. Ein leeres Ziel verursacht keinen Schaden.</p>
    <p>Jeder Angriff kostet <b>${MINE_COST} Punkte</b>, auch wenn du niemanden triffst. Danach kannst du deinen Zug wie gewohnt bestätigen.</p>

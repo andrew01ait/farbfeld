@@ -246,10 +246,61 @@ test('Both attacks retain their own one-round evidence even after the second exp
  const bad=structuredClone(g);bad.mines.blasts[0].by=1;assert(!validMineState(bad));
  const miss=applyMineAttack(armed(),0,52,()=>0);assert.equal(mineDamage(miss,1,0),null);
 });
-test('A mine is visibly ready after unlock, remains emphasized after reload, then loses the ready state when spent',()=>{
- const g=choosing();assert(!mineControlsHtml(g).includes('mine-ready-badge'));g.mines.unlocked[0]=true;
- assert.match(mineControlsHtml(g,{highlight:true}),/mine-new/);assert.match(mineControlsHtml(g),/bereit – jetzt freigeschaltet/);assert.match(mineControlsHtml(JSON.parse(JSON.stringify(g))),/jetzt freigeschaltet/);
- const used=applyMineAttack(g,0,52,()=>0);assert(!mineControlsHtml(used).includes('mine-ready-badge'));
+test('A mine is visibly ready after unlock, remains emphasized after reload, then shows when it was spent',()=>{
+ const g=choosing();assert.doesNotMatch(mineControlsHtml(g),/Jetzt einsetzbar/);
+ g.mines.unlocked[0]=true;
+ assert.match(mineControlsHtml(g,{highlight:true}),/mine-new/);
+ assert.match(mineControlsHtml(JSON.parse(JSON.stringify(g))),/Jetzt einsetzbar/);
+ assert.match(mineControlsHtml(g,{available:false}),/Bereit beim Zug[\s\S]*data-action="mine-aim" disabled/);
+ const used=applyMineAttack(g,0,52,()=>0);
+ assert.match(mineControlsHtml(used),/Eingesetzt/);
+ assert.doesNotMatch(mineControlsHtml(used),/Jetzt einsetzbar/);
+});
+
+function airstrikeRows(html){
+ return Array.from(html.matchAll(/<tr(?: class="mine-own-row")?><th scope="row">([^<]+)<\/th>(.*?)<\/tr>/g),row=>[
+  row[1],
+  Array.from(row[2].matchAll(/class="mine-state mine-state-([a-z]+)"/g),cell=>cell[1]),
+ ]);
+}
+
+test('The airstrike table orders own and opponent charges by type and tells whose selection allows an attack now',()=>{
+ const g=createGame(['Robin & Bea','Ich','Kim'],'room',[],{mines:true});
+ g.phase='choose';g.active=0;g.mines.unlocked=[true,true,false];g.mines.coverage.unlocked=[false,true,false];
+ const first=mineControlsHtml(g,{own:1});
+ assert.match(first,/<th scope="col">Person<\/th><th scope="col">Farbabschluss<\/th><th scope="col">70 Felder<\/th>/);
+ assert.deepEqual(airstrikeRows(first),[['Du',['ready','ready']],['Robin &amp; Bea',['active','locked']],['Kim',['locked','locked']]]);
+ assert.match(first,/data-action="mine-aim" disabled[^>]*>Ziel wählen · Farbabschluss/);
+ g.submitted=[0];
+ const next=mineControlsHtml(g,{own:1});
+ assert.deepEqual(airstrikeRows(next),[['Du',['active','active']],['Robin &amp; Bea',['ready','locked']],['Kim',['locked','locked']]]);
+ assert.match(next,/data-action="mine-aim" aria-label="Ziel wählen · Farbabschluss · 5 Punkte Einsatz"/);
+ const used=applyMineAttack(g,1,52,()=>0,'color');
+ const after=mineControlsHtml(used,{own:1});
+ assert.deepEqual(airstrikeRows(after)[0],['Du',['used','active']]);
+ assert.match(after,/data-action="mine-aim" aria-label="Ziel wählen · 70 Felder · 5 Punkte Einsatz"/);
+});
+
+test('An opponent’s concealed coverage charge shows the same status before and after unlock, then shows the used type',()=>{
+ const g=choosing({hidden:true,actor:1});
+ g.mines.unlocked[1]=true;g.mines.coverage.unlocked[0]=true;
+ const before=mineControlsHtml(g);
+ assert.deepEqual(airstrikeRows(before),[['Du',['locked','ready']],['Computer',['active','concealed']]]);
+ g.mines.coverage.unlocked[1]=true;
+ assert.equal(mineControlsHtml(g),before);
+ assert.equal(mineControlsHtml(projectGame(g,0)),before);
+ const used=applyMineAttack(g,1,52,()=>0,'coverage');
+ const opponentRow=airstrikeRows(mineControlsHtml(projectGame(used,0)))[1];
+ assert.deepEqual(opponentRow,['Computer',['active','used']]);
+});
+
+test('A legacy match shows only the color column and labels departed players',()=>{
+ const g=createGame(['Robin','Bea','Kim'],'local',[],{mines:true,mineCoverage:false});
+ g.players[1].left=true;
+ const html=mineControlsHtml(g);
+ assert.doesNotMatch(html,/70 Felder|Verdeckt/);
+ assert.match(html,/<th scope="row">Bea<\/th><td colspan="1" class="mine-player-left">Ausgestiegen/);
+ assert.deepEqual(airstrikeRows(html),[['Du',['locked']],['Bea',[]],['Kim',['locked']]]);
 });
 function effectEnvironment(reduced=false){
  const animations=[],created=[],queries=[],scrolled=[],timers=[];
