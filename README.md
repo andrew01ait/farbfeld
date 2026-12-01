@@ -2,6 +2,8 @@
 
 <!-- farbfeld-version: 1.18.0 -->
 
+[**Official Farbfeld website**](https://farbfeld-andrew.endruuu.chatgpt.site/)
+
 ## Direktpartie benennen und verlassen
 
 Beim Erstellen der Direktpartie optional **Name der Direktpartie** ausfüllen. Der Gastgeber kann den Namen später in der Lobby oder durch Antippen der Spielüberschrift mit Stift ändern; alle verbundenen Handys sehen den Namen. Die Startkarte öffnet die gespeicherte Partie. **Beenden → Verlassen · −10 Punkte** gehört in den Spielbereich, wie bei Internet-Gruppenräumen und Ein-Handy-Partien. Name und bestätigte Züge bleiben beim Wiederverbinden erhalten.
