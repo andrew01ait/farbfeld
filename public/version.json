@@ -1,16 +1,27 @@
 {
   "name": "Farbfeld",
-  "version": "1.18.0",
-  "releaseDate": "2026-11-10",
-  "offlineAssetCount": 40,
+  "version": "1.34.6",
+  "releaseDate": "2026-12-01",
+  "offlineAssetCount": 101,
   "directProtocol": 2,
   "savedGameSchema": 1,
-  "physicalAndroidPushVerified": true,
-  "androidPushVerification": {
-    "scope": "internet-self-test-and-automatic-turn",
-    "confirmedBy": "user-and-device-receipt",
-    "date": "2026-11-08",
-    "automaticBackgroundTurnVerified": true,
-    "automaticRematchVerified": false
+  "releaseNotes": {
+    "1.34.6": {
+      "highlights": [
+        "Die Details zum Luftangriff lassen sich auf- und zuklappen."
+      ],
+      "details": [
+        "Tippe auf die Luftangriff-Karte, um die Tabelle und Angriffsberichte zu sehen. Eingeklappt zeigt die Karte den eigenen Status. Bei einem einsetzbaren Angriff bleibt Ziel wählen erreichbar."
+      ]
+    },
+    "1.34.5": {
+      "highlights": [
+        "Die Luftangriff-Karte zeigt für jede Person, welcher Angriff gerade möglich ist."
+      ],
+      "details": [
+        "In der Zeile Du und den Zeilen der Mitspielenden stehen Farbabschluss und 70 Felder in eigenen Spalten. Jetzt einsetzbar gilt während der eigenen Würfelauswahl. Bereit beim Zug zeigt eine Freischaltung, die noch auf die Würfelauswahl wartet.",
+        "Ziel wählen nennt den Angriff, den du als Nächstes einsetzt. Bei verdeckten Punkten bleibt der gegnerische 70-Felder-Angriff bis zum Einsatz als Verdeckt gekennzeichnet."
+      ]
+    }
   }
 }

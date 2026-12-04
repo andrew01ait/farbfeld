@@ -1,14 +1,192 @@
 # Versionen und Kompatibilität
 
-<!-- farbfeld-version: 1.18.0 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## 1.34.6 · Aufklappbare Luftangriff-Karte
+
+Die Karte startet eingeklappt und zeigt den eigenen Status. Ein einsetzbarer Angriff bleibt direkt auswählbar. Aufgeklappt zeigt die Karte alle sichtbaren Freischaltungen sowie die Angriffs- und Schadensmeldungen.
+
+## 1.34.5 · Luftangriffe je Person
+
+Die aktuelle Karte zeigt die Freischaltungen je Person und den Angriff, den **Ziel wählen** öffnet. Bereits gestartete Partien zeigen die Spalten ihres gespeicherten Luftangriff-Schemas.
+
+## 1.34.4 · Spielanleitung beim Neuladen
+
+Ein Aufruf mit `anleitung` öffnet das gewünschte Kapitel einmal. Weitere Startparameter, Spielstände und Offline-Dateien bleiben erhalten.
+
+## 1.34.2 · Website und Impressum
+
+Die Hauptadresse zeigt online die Spielvorstellung. Eine installierte App startet über `/play` aus dem atomaren Cache mit 101 Dateien. Alte Lesezeichen unter `/` erreichen bei Netzfehlern weiterhin das gecachte Spiel. Bereits installierte Apps übernehmen die neue Navigation mit dem regulären Update.
+
+## 1.34.0 · Schrittfolgen der Spielanleitung
+
+Das Grundspiel und sieben Zusatzregeln haben drei oder vier Schritte einschließlich Spielziel und Wertung. Die Videos und Vorschaubilder bleiben Teil des vollständigen Offline-Downloads. Die Videos zeigen lokale Beispielszenen und eine Beispiel-Lobby. Spielstände und Direktprotokoll verwenden ihre bestehenden Formate.
+
+## 1.33.0 · Spielanleitung und Luftangriff
+
+Die Spielanleitung spielt acht stumme Spielclips mit Regeln ab. Je ein MP4 und ein JPEG pro Thema sowie das Anleitungsmodul erweitern den atomaren Offline-Cache auf 63 Dateien. Farbabschluss und 70 bestätigte Kreuze auf einem Gegnerbrett können je einen Luftangriff kostenpflichtig freischalten. Das beim Start gewählte innere Luftangriff-Schema und die bestätigte Unterstützung aller Netzwerk-Apps bestimmen die Regel. [Luftangriff](mines.md) · [Größenprüfung](responsive-qa.md#spielanleitung-und-luftangriff--1330)
+
+## 1.31.0 · Zeitentwurf in der PC-Diagnose
+
+Jeder Zeitleistenschritt zeigt einen Zeitabstand in Millisekunden. Die aufgenommene Spielansicht lässt sich damit erneut abspielen. Der atomare Offline-Cache umfasst 46 Dateien.
+
+## 1.30.1 · Auftragsfortschritt und Pokal
+
+Die Auftragsübersicht zeigt eigene bestätigte Zähler. Der Endstand der vorherigen Partie ist beim Raumnamen oder in der Navigation der Aufstellung erreichbar.
+
+## 1.30.0 · Versionshinweise in der App
+
+Die Einstellungen zeigen die Änderungen der installierten Version und der jeweiligen Vorversion. Ein verfügbares Update erscheint mit eigener Kurzfassung auf der Startseite und ausführlichen Hinweisen in den Einstellungen. Die Kurzfassung ist ab der installierten 1.30.0 für spätere Updates sichtbar.
+
+## 1.29.1 · Direkter Einstieg in die PC-Diagnose
+
+`/diagnose` lädt die aktuelle Animationsvorschau und ihre Dateien zusätzlich online unter eigenen Pfaden. Der reguläre PWA-Cache umfasst 45 Dateien.
+
+## 1.29.0 · Debug-Zeitleiste am PC
+
+Die Zeitleiste sitzt neben dem Spielframe. Ein Klick auf einen Eintrag zeigt das Standbild mit der Markierung am sichtbaren Element.
+
+## 1.28.0 · Zeitleiste für Beispielszenen
+
+Die Debug-Spielansicht ergänzt die Wiedergabe um Sichtbarkeitsstatus, Scrollweg und einzeln prüfbare Momente. Der PWA-Cache umfasst 45 Dateien.
+
+## 1.27.0 · Spielansicht für Animationen
+
+24 feste Beispielszenen zeigen das Spiel mit Overlay, Toasts, Moduskarten und Scrollwechseln. Die App lädt 44 Offline-Dateien.
+
+## 1.26.0 · Animationen testen
+
+Elf feste Beispiele unter **Hilfe & Diagnose**. Die Vorschau verwendet die Spieleffekte sowie die Bewegungspräferenz des Geräts und gehört zu den 43 Offline-Dateien.
+
+## 1.25.3 · Raumübersicht
+
+Der Zugzähler steht unter dem Titel. Die Raumaktionen stehen auf einer Höhe und bieten mindestens 44 Pixel Antippfläche.
+
+## 1.25.2 · Ergebnisse
+
+Abgeschlossene Partien erhalten eine optionale Endezeit in Spielschema 1. Der Raumindex liefert zusätzlich den archivierten Endstand, wenn zugleich ein neuerer Endstand vorliegt. Ältere Spielstände bleiben lesbar. Die Ergebnisliste wird lokal aus den vorhandenen Ergebnisdaten aufgebaut.
+
+## 1.25.1 · Offene Züge an der Glocke
+
+Die Startseite zählt Partien mit offenem eigenem Zug. Das Update verwendet die vorhandenen 42 Offline-Dateien sowie den bestehenden Raumstatus und das bestehende Spielschema.
+
+## 1.25.0 · Mehrspieler-Schatzsuche und versteckte Minen
+
+Bestehendes Spielschema 1, Direktprotokoll 2 und 42 Offline-Dateien. Neue Schatzketten und versteckte Minen im Netzwerk prüfen die tatsächliche Fähigkeit aller Geräte. Bestehende normale Partien bleiben mit ihrem bisherigen Regelstand spielbar. Laufende Schatzpartien ohne Kettenbonus erhalten private Suchhinweise nach der nächsten bestätigten Aktion unter derselben Wertung. Online- und Direktpartien archivieren beim Rückspielwechsel das letzte fertige Ergebnis. Die Browser-Glocke zeigt laufende Partien und ungesehene Ergebnisse. Mehr zum Update und den Prüfungen steht im [Änderungsprotokoll](../CHANGELOG.md).
+
+## 1.24.0: Aufträge, Vergleich und nummeriertes Brett
+
+Bestehendes Schema 1, Direktprotokoll 2, variants-v1 und 42 Offline-Dateien. Neue Aufträge verwenden ausschließlich bisher erlaubte Kriterien, Ziele und Fristen. Laufende/alte gleiche Auftragsarten bleiben valide. Kartenzustand, Ergebnisvergleich und Achsenbeschriftung sind lokale Anzeigeänderungen, keine Netzwerk- oder Spielstandserweiterung.
+
+## 1.23.2: vergebene Schatzslots und fünf Messungen
+
+Optionales hunt.history mit zwei eigenen Listen und maximal fünf Einträgen ergänzt Schema 1. Alte Dateien ohne history bleiben lesbar; deren einzelne reading wird beim nächsten Suchzug übernommen. Neue history-Spielstände benötigen 1.23.2 für die streng validierte Wiederherstellung. Kein anderer Wertungs-, Protokoll-, Capability-, D1- oder Offline-Dateizahlwechsel. Kompakte Statuszeile bleibt; aufgeklappt stehen die letzten fünf Messungen und echte Slotzustände.
+
+## 1.23.1: kompatible Hinweise und dauerhafte Minenberichte
+
+Schema-1-Backups und Schlüssel bleiben erhalten. Laufende ältere Zweier-Computer-Bonusstände dürfen beim nächsten bestätigten normalen/Extra-Zug hunt mit chainBonus:false erhalten; ihre bisherigen sechs Maximalpunkte bleiben erhalten. Neue Kettenpartien bleiben bei neun. Keine Erweiterung beim Laden/Rendern/Passen, in fertigen Legacy-Spielen oder Solo-/menschlichen Partien. Optionales reading.focus ist eine streng geprüfte eindeutige Teilmenge der eigenen Suchfelder; ältere Messungen ohne focus bleiben akzeptiert. Neue optionale Felder benötigen Client 1.23.1 beim Import.
+
+Minenberichte werden aus bestehenden Ereignissen abgeleitet, ohne neue Speicherstruktur. Verdeckte Berichte dürfen nur die ausdrücklich gewünschte Schadensanzahl zeigen, keine Koordinaten. Keine neue Capability, DB-Migration, Push-Art oder Protokolländerung; weiterhin 42 Offline-Dateien. Alle Geräte regulär über Einstellungen → Auf Updates prüfen → Aktualisieren aktualisieren; offene Spielstände bleiben erhalten. 540 Regressionen, 448 vollständige Kombinationen, TypeScript/beide API-Integrationen und die in responsive-qa.md getrennt dokumentierten Browserprüfungen erfolgreich.
+
+## 1.23.0: neue Computer-Schatzsuche
+
+Neue Computerpartien mit Bonusfeldern speichern zusätzlich bonuses.hunt mit Schema 1, eigenen Messungen und groben Spaltenband-Hinweisen. Fortsetzen solcher neuen Stände erfordert Client 1.23.0. Beim Öffnen bleiben ältere Computerstände ohne hunt unverändert; seit 1.23.1 erhalten sie beim nächsten bestätigten Zug kompatible Hinweise ohne Kettenbonus. Solo-/menschliche Bonusstände bleiben beim vorhandenen bonus-fields-v1 und maximal sechs Punkten. Die neue Schatzsuche ist noch nicht für menschliche Spiele freigegeben.
+
+Backupformat und Speicherschlüssel bleiben Schema 1. Strikte Validierung begrenzt Hinweisform, Wurf, Suchkoordinaten und Spaltenband und lehnt hunt in menschlichen/projizierten Ständen ab. Keine öffentliche Capability, Direktprotokolländerung oder Migration; 42 Offline-Dateien. Regulär Einstellungen → Auf Updates prüfen → Aktualisieren.
+
+## Client 1.22.5 · 12. November 2026
+
+Fragezeichen und Punktespalten aller Spielelemente bündig, unabhängig vom Aufklapppfeil. Bonusfelder heißt jetzt Schatzsuche in sämtlichen sichtbaren App-Oberflächen und Fehlerhilfen; interne Schlüssel/Saves bleiben kompatibel. 518 Regressionen, TypeScript, beide API-Integrationen und 84 tatsächliche Komponentenansichten erfolgreich. 42 Offline-Dateien, Schema 1, Direktprotokoll 2; keine neue Spielfreigabe.
+
+## Client 1.22.4 · 12. November 2026
+
+Gemeinsamer Schiffsanker mit vollständig sichtbarem unterem Bogen in Buttons, Panel, Auswahl und Ergebnis. 19 fokussierte Regressionen bestanden; 36 tatsächliche Komponentenansichten/144 Anker einschließlich Konturen geprüft. Keine Regel-, Punkte-, Schema- oder Protokolländerung; 42 Offline-Dateien. Die 518 Gesamtregressionen/448 Wertungskombinationen und API-Integrationen wurden für den unveränderten Spielstand 1.22.3 ausgeführt, nicht als neuer Gesamtlauf für diese reine SVG-Korrektur behauptet.
+
+## 1.22.3: Aufstellung einpassen und eigene Schritte abschließen
+
+Bestehende Schema-1-Partien, Flotten-/Minenpositionen, Bestätigungen, Direktprotokoll 2 und öffentliche Fähigkeiten bleiben gültig. PlacementView befindet sich in einer bereits atomar gespeicherten Datei; weiter 42 Offline-Dateien. Zoom/Ausschnitt sind rein flüchtige Ansichten mit Match-/Teilnehmer-/Aufstellungsart-Schlüssel. Neue Minen sind weiterhin ausschließlich gegen Computer verfügbar. Reguläres PWA-Update auf 1.22.3, keine neue Kopplung allein für diese Korrektur.
+
+## 1.22.2: Schusskarte, Hilfen und Versenkungsanimation
+
+Reine UI-Erweiterung: an Bildschirmbreite angepasste Schusskarte mit eigenem 100–260-Prozent-Zoom, Regelhilfe für alle Spielelemente und wieder vollständig sinkende Schiffe. Keine Änderung an Spielstand, Spielregeln, Autorität, Projektion oder Netzwerkfähigkeiten gegenüber 1.22.1; weiterhin 42 atomare Offline-Dateien.
+
+Die bestehende Projektion verdeckt gegnerische Schüsse nun vollständig, einschließlich Treffer/Wracks/Salve. Schlüssel und Arrayformen bleiben kompatibel; die vertrauenswürdige Autorität behält den Originalstand. Zellgebundene SVG-Rückmeldung und Concealment ändern keine Wertung.
+
+## 1.22.1: kompakte Spielkarten und gemeinsame Vorbereitung
+
+Reine Darstellungsänderung. Flotte/Minen verwenden dieselbe Aufstellung; bestehende Aktionskennungen, Speicherstände, Protokolle, Regeln und Computer-only-Freigabe neuer Minen unverändert. Der reguläre PWA-Updateweg liefert wieder 42 atomare Offline-Dateien.
+
+## 1.22.0: Luftangriff und neue geheime Minen
+
+Die bestehende bezahlte Mine wird ausschließlich in der Oberfläche Luftangriff genannt; historische Exporte, mines-v1, gespeicherte Daten und Regeln bleiben kompatibel. Die optionale neue Computerregel ist unter variants.hiddenMines in Schema 1 gespeichert. Alte Stände ohne dieses Objekt ändern sich nicht. Für das Fortsetzen eines neuen Minenstands ist Client 1.22.0 erforderlich; ältere Clients kennen das neue optionale Feld nicht. Kein neues Optionsflag oder Capability für menschliche Spiele: deren neue Minenfreigabe steht noch aus. Vier bereits genehmigte Varianten und Direktprotokoll 2 bleiben erhalten. 42 Offline-Dateien; reguläres PWA-Update ohne automatische Neuladung. Der geprüfte Quellschritt 1.21.3 wurde nicht separat veröffentlicht.
+
+## 1.21.2: Minen klar wählen und verfolgen
+
+Darstellungs- und Bedienkorrektur für alle bestehenden Minenmodi. Neues Zielraster/kurze Bestätigung, zellgebundene Explosion, skalierendes Minus für verlorene Kreuze und eigener letzter Angriff. Spiel-/Backupschema 1, Direktprotokoll 2, mines-v1/variants-v1, sämtliche Kosten/Schadensregeln und 42 Offline-Dateien bleiben erhalten. Bestehende Ledger liefern die Anzeige; kein neues Speicherfeld und keine erneute Kopplung allein für diese UI nötig. Normales PWA-Update auf 1.21.2.
+
+## 1.21.1: freie Farbgruppen beim Mischen erhalten
+
+Reguläre Fünf-Runden-Mischungen tauschen ganze freie Gruppen statt einzelne Felder. Einzelne sind erlaubt; größere Gruppen bleiben spielbar. Bestehende Farbpläne werden beim Laden nicht neu erzeugt. Variante/Spiel-/Backupschema 1, Direktprotokoll 2, variants-v1 und 42 Offline-Dateien bleiben erhalten. 1.21.0 kann das gespeicherte Ergebnis weiter lesen; das verbesserte Verfahren läuft beim aktualisierten Server, Direktgastgeber beziehungsweise lokalen/Computergerät. Alle Apps regulär auf 1.21.1 aktualisieren; keine neue Kopplung allein für diese Korrektur erforderlich.
+
+## 1.21.0: genehmigte Varianten für menschliche Mehrspieler
+
+Alle vier bestehenden Varianten nun in local, room und direct; Schiffe exakt zwei, übrige 2–6. Optionales variants-Optionsobjekt im bisherigen Raum-/Direkt-JSON, capability variants-v1 und fleet-Aktion. Schema 1, variants.schema 1, Direktprotokoll 2 und 42 Offline-Dateien erhalten. Alte Clients können Standardpartien weiterführen, neue Varianten verlangen bestätigte Unterstützung aller Apps ab 1.21.0; Wiederaufnahme einer Variantenpartie durch ältere Clients wird gesperrt. Vollständige Computerstände weiter gültig; neue Projektionen mit projected/viewer sind kein importierbarer lokaler Autoritätsstand.
+
+## 1.20.6
+
+Präsentationsversion: deutliches Ergebnis, gemeinsame Symbole und eigene Punkte rechts an jedem Regelkopf; Aufgaben-/Fristdetails darunter. Schema 1, Direktprotokoll 2, Fähigkeiten, 42 Offline-Dateien und Enginewertung unverändert. Native PWA-Aktualisierung für laufende Partien. Die anschließend genehmigte menschliche Variantenfreigabe ist noch nicht Bestandteil dieser UI-Version.
+
+## 1.20.5
+
+Schiffstreffer folgen dem Brett-Zoom: skalierender SVG-Stern, zellabhängiger Rahmen, kein Überlaufen bei kleinen Zellen. Normales PWA-Update auch für laufende Partien. Keine Regel-, Punkte- oder Speicheränderung.
+
+## 1.20.4
+
+Kompakte, vollbreite Schiffsboni im niedrigen Handy-Querformat statt einer hohen halben Spalte mit großem Leerraum. Alle Angriffsspalten A–O sichtbar; Metadaten links, Karte rechts. Normale PWA-Aktualisierung, kein Eingriff in Regeln, Wertung oder laufende Spielstände.
+
+## 1.20.3
+
+Lokale Wiederaufnahme schließt Alle Räume zuverlässig. Kompakte Fragezeichen mit großer Antippfläche sowie kontrastreiche Schiff-Fehlschüsse mit Ring, Legende und zugänglicher Koordinatenbeschriftung. Laufende Partien regulär aktualisierbar, keine neue Multiplayerfreigabe.
+
+## 1.20.2: Farbwahl-Bedienung und Statuskarten
+
+Korrigiert den fehlenden Farbindex im lokalen Entwurf bei direkter freier Farbwahl. Das bestätigte Zugformat, Engine, Punkte, verfügbaren Würfel und Ladungsregeln bleiben gleich. Native Details-/Kartenanzeige nur Präsentationszustand. Gleiche 42 Offline-Dateien, Schema 1, Direktprotokoll 2 und bisherige Netzwerkfähigkeiten. Neue Varianten bleiben computerexklusiv.
+
+## 1.20.1: Einheitliche Optionen
+
+Nur HTML/CSS/SVG der bestehenden Auswahloberfläche geändert. Gleiche lokalen Options-IDs und Checkboxwerte, gleiche Lobby-Switch-Aktionen, gleiche 42 Offline-Dateien. Keine Regel-, Schema-, API-, Protokoll-, Push- oder Datenbankänderung. Computer-Varianten werden weiterhin nicht im menschlichen Mehrspieler angeboten.
+
+## 1.20.0: Computer-Varianten
+
+Optionaler `variants.schema: 1`-Zustand nur für `mode: computer` mit genau zwei Personen. Alte schema-1-Spielstände ohne Varianten bleiben gültig, Exportnamen und Geräteschlüssel bleiben gleich. Ein Variantenstand muss mit 1.20.0 oder neuer geöffnet werden; ältere Clients kennen seine Regeln nicht. Kein Netzwerk-Feature hinzugefügt; lokale Mehrspieler-, Direkt- und Raum-Konfiguration bieten die neuen Optionen nicht an. 42 atomare Offline-Dateien. [Regeln](computer-variants.md).
+
+## Menüreihenfolge 1.19.4
+
+Im Menü Zusammen steht Internet – Spielraum zuerst, danach Offline – mehrere Handys und Ein Handy weitergeben. Die drei bestehenden Ziele, Beschriftungen und Abläufe bleiben erhalten. Reine DOM-Reihenfolge; keine zusätzliche Anfrage, Spiel-/Push- oder Speicheränderung.
+
+## Kompatibilität 1.19.3
+
+Bestehender Direktprotokoll-2-/Schema-1-Stand, gleiche 40 Offline-Dateien, keine neue Fähigkeit. Lokales Verwerfen benötigt nur die aktualisierte App auf dem betroffenen Handy. Die anderen Geräte müssen dafür nicht erreichbar sein.
+
+## Kompatibilität 1.19.2
+
+Reines Client-Rendering mit Direktprotokoll 2, bestehenden Fähigkeiten und 40 atomaren Offline-Dateien. Alte Handys spielen weiter; für die sofort sichtbare Wurfvorschau das anzeigende Handy aktualisieren. Kein Daten-/Speichermigrationsschritt.
+
+## Kompatibilität 1.19.1
+
+Client-Update mit unveränderten Schema-1-Zugängen, Direktprotokoll 2 und 40 Offline-Dateien. Renderer-/CSS-Anpassung; keine neue Fähigkeit oder API-Erweiterung. Beide Geräte regulär aktualisieren.
+
+## Kompatibilität 1.19.0
+
+Normaler PWA-Updateweg, weiterhin 40 atomar gecachte Dateien und Schema 1. Optionales participants-Feld im vorhandenen Index/Übersichtscache; alte Zugänge ohne Namensliste bleiben gültig. Ältere Clients ignorieren die Ergänzung. Keine Migration oder Runtime-Variable; Spielstand und Zuordnungen bleiben erhalten.
 
 ## Kompatibilität 1.18.0
 
 Optionale roomName/roomNameRevision-Felder ergänzen vorhandene Schema-1-Direktstände und Protokoll-2-Angebote. Alte unbenannte Sitzungen bleiben gültig; zum Anzeigen/Ändern des Namens beide Apps regulär aktualisieren. 40 Offline-Dateien, keine neue Fähigkeit, Migration oder Runtime-Konfiguration. Wiederkopplung setzt die gespeicherte Sitzung mit Namen fort.
 
-## Compatibility 1.17.4
+## Kompatibilität 1.17.4
 
-Normal PWA update on all phones. Existing direct game/backup schema 1, protocol 2 and capabilities remain unchanged; 40 offline assets. Re-pair the saved match after reload. No migration or runtime secret change.
+Normales PWA-Update auf beiden Handys. Bestehende Direktpartie bleibt lokal gespeichert; nach dem Neuladen beide bisherigen Spielerplätze erneut koppeln. Die feste lokale UDP-Beschreibung ist ein unverändertes Protokoll-2-Angebot/Antwort. Keine neue Fähigkeit, Migration, Secret oder Offline-Datei (weiterhin 40). Spiel-/Backupschema bleibt 1. Ältere Clients erhalten den Wiederkopplungs-Fix erst nach eigenem Update.
 
 ## Kompatibilität 1.17.3
 
@@ -28,12 +206,13 @@ Drei geheime **Bonusfelder** vergeben je +2 an alle ersten Finder desselben Wurf
 
 **Partie verlassen** gibt sofort einen einmaligen Verlaufseintrag mit −10 Punkten und Niederlage. Die anderen spielen weiter; die letzte aktive Person gewinnt sofort. Im Internet wandert die Gastgeberrolle weiter. Offline bleibt das ursprüngliche Gastgeber-Handy als Zuschauer und Verbindung geöffnet; Verbindungsverlust pausiert sicher, ohne neue Autorität zu erfinden. Alle beteiligten Apps für neue Regeln auf 1.17.0 aktualisieren. [Bonusfelder](bonus-fields.md) · [Minen](mines.md) · [Random](random-board.md) · [Aussteigen](leaving.md).
 
+## Datenformat 1.17.0
 
+Spiel-/Backupschema 1 und Direktprotokoll 2 bleiben erhalten. Neue optionale Felder: geheime Bonuszustände, gespeichertes Random-Layout, Minen-Abschlussrunden/Angriffsliste und Spielerflags `left`, `forfeit: -10`, `leftRound`. Netzwerkprojektionen entfernen geheime Bonuskoordinaten und Minenregister, verdeckte Gegnerblätter bleiben verborgen. Neue Regeln erfordern bestätigte Fähigkeiten `bonus-fields-v1`, `random-board-v1`, `mines-v1`, `leave-game-v1`; Altstände ohne die jeweilige Option funktionieren weiter. 40 atomare Offline-Dateien, keine Migration oder Secrets. Ausstiegsstatistiken können verborgene unbekannte Gegnerwerte enthalten.
 
-## Neu 1.16.0: Offline-Testprotokoll und optionale Computer-Minen
+## Offline-Testprotokoll
 
-Ein freiwilliges lokales A/B-Testprotokoll hilft bei Offline-Kopplung und Spielabgleich; es ist aus Einstellungen und Kopplungsdialogen exportierbar. [Testanleitung und Datenschema](offline-diagnostics.md). Die neue Startoption **Minenangriff testen** wurde in 1.16.0 zunächst gegen den Computer erprobt; ab 1.17.0 gilt sie für alle Mehrspielerarten: gegnerischer Farbabschluss schaltet einen einmaligen Angriff für fünf Punkte frei. Ein leeres Zielfeld ist ein vollständiger Fehlschlag ohne Nachbarschaden. [Regeln, verdeckte Zielwahl und Wertung](mines.md).
-
+Das freiwillige lokale A/B-Testprotokoll unterstützt Kopplungs- und Abgleichstests. [Anleitung](offline-diagnostics.md).
 
 ## Kompatibilität 1.15.0
 
@@ -53,11 +232,11 @@ Neue JSON-Dateinamen: `YYYYMMDD_Farbfeld_Spielstand.json` mit lokalem Kalenderda
 
 36 Offline-Dateien, unverändertes Push-Schema 1 und unveränderte Datenbank. Client und Worker gemeinsam aktualisieren, um Hintergrundstarts vor dem vorzeitigen Schließen ungelesener Hinweise zu schützen. Der neue Worker schützt auch `clear` von alten Clients. Keine Rotation von VAPID, keine Neuinstallation oder Migration. Die Diagnose unterscheidet Browser-Anzeigeanforderung von tatsächlicher sichtbarer Android-Ausgabe.
 
-Die aktuelle maschinenlesbare Code-Version steht in [public/version.json](../public/version.json), alle Releases im [CHANGELOG](../CHANGELOG.md). Ein Sites-Speicherversionszähler ist nicht die Clientversion: Er identifiziert das gespeicherte Quell-/Build-Artefakt; die Clientversion versioniert die Offline-App.
+Die aktuelle maschinenlesbare Code-Version steht in public/version.json, alle Releases im [CHANGELOG](../CHANGELOG.md). Ein Sites-Speicherversionszähler ist nicht die Clientversion: Er identifiziert das gespeicherte Quell-/Build-Artefakt; die Clientversion versioniert die Offline-App.
 
 | Gegenstand | Vertrag |
 | --- | --- |
-| Client | aktuell 1.17.4; semantische Version, Benachrichtigungen ab 1.7.0 |
+| Client | aktuell 1.18.0; semantische Version, Benachrichtigungen ab 1.7.0 |
 | Direktprotokoll | 2, Gruppenunterstützung ab 1.4.0 |
 | Lokale Spiele / Backup | Schema bzw. Backupversion 1 |
 | Direkt-Speicher | `farbfeld.direct.v1`, Schema 1 |
@@ -128,8 +307,6 @@ API-Ergänzungen: `open`, kompakter `index` für maximal 50 eigene Zugänge, Not
 
 1.11.2 ergänzt additive Migration 0007 (`notification_devices.delivery`, nullable) sowie authentifizierte Notification-Aktionen `test-push` und `receipt`. Status-GET enthält ausschließlich projizierte letzte Diagnose und eine kurzlebige persönliche Testfreigabe. Normale Pushs behalten Schema 1; explizite Tests verwenden `kind:test, mode:test` mit 60-Sekunden-Frist und benötigen die neue Workerfähigkeit `push-test-v1`. Gerätegeheimnisse und Subscriptions bleiben gültig; keine Schlüsselrotation oder Neuinstallation. Spiel-/Backupschema 1, Direktprotokoll 2, 34 Offline-Dateien und bisherige API-Aktionen erhalten.
 
-Prüfstand 1.11.2 am 05.11.2026: `physicalAndroidPushVerified:true` mit explizitem Scope `internet-self-test`, Nutzerbestätigung und gespeicherter Gerätequittung. `automaticBackgroundTurnVerified:false` kennzeichnet den noch offenen Hintergrund-Zugtest. Reine Evidenzkorrektur ohne neue Clientfunktionen oder geänderte Benachrichtigungsregeln; Versionsnummer bleibt 1.11.2.
-
 1.12.0: Hunde/Pfote und Geburtstag/Ballon ergänzen bestehende lokale Design-IDs; alte Backups bleiben gültig. Das lokale Designmodul ist im Cache enthalten (35 Dateien). Keine SQL-Migration oder Änderung von Spiel-/Push-Schema und Direktprotokoll. Explizite Tonwahl erlaubt ersetzende neue Hinweise; kein zusätzlicher Versand.
 
 1.12.1: Kompakterer Startseitenabstand und zweifarbige Überschriften. Reine Darstellung; Offline-Dateizahl, Speicherformate, Server-API und Protokolle unverändert.
@@ -137,8 +314,3 @@ Prüfstand 1.11.2 am 05.11.2026: `physicalAndroidPushVerified:true` mit explizit
 1.12.2: Eine lokale braune Einzelpfote ersetzt das Hunde-Emoji. 36 atomare Offline-Dateien inklusive `paw.svg`; alle Speicherformate, Protokolle und Server-APIs unverändert.
 
 1.12.3: Lokale und Offline-Direktpartien werden oben nach Internet-Räumen und vor dem Hero angeordnet. Keine Änderung an Speicherung, Protokollen, Server-API oder den 36 Offline-Dateien.
-
-
-## Datenformat 1.17.0
-
-Spiel-/Backupschema 1 und Direktprotokoll 2 bleiben erhalten. Neue optionale Felder: geheime Bonuszustände, gespeichertes Random-Layout, Minen-Abschlussrunden/Angriffsliste und Spielerflags `left`, `forfeit: -10`, `leftRound`. Netzwerkprojektionen entfernen geheime Bonuskoordinaten und Minenregister, verdeckte Gegnerblätter bleiben verborgen. Neue Regeln erfordern bestätigte Fähigkeiten `bonus-fields-v1`, `random-board-v1`, `mines-v1`, `leave-game-v1`; Altstände ohne die jeweilige Option funktionieren weiter. 40 atomare Offline-Dateien, keine Migration oder Secrets. Ausstiegsstatistiken können verborgene unbekannte Gegnerwerte enthalten.

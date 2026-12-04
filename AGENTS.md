@@ -1,6 +1,43 @@
 # Farbfeld contributor instructions
 
-<!-- farbfeld-version: 1.18.0 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## Website und aufklappbare Luftangriff-Karte
+
+Die öffentliche Website verlinkt auf `/play` und die Spielanleitung. Entferne den Startparameter `anleitung` einmal über `replaceState`. Erhalte dabei andere Startparameter und den bestehenden Verlaufseintrag. Hinterlege Kontaktdaten im Impressum über die Laufzeitkonfiguration.
+
+Die Luftangriff-Karte startet eingeklappt. Aktualisierungen derselben Partie und Person erhalten den Öffnungszustand. Zielwahl und Hilfe bleiben bei eingeklappter Karte erreichbar. Die Zielaktion benennt ihre Freischaltung. Die Tabelle zeigt ungenutzte fremde 70-Felder-Angriffe bei verdeckten Punkten als **Verdeckt**.
+
+## Public website and game releases
+
+Keep the GitHub review branch current with the hosted application and verify the public tree. Preserve separate hosting configuration, public review history and example-only fixtures. Keep live contact values in the runtime. Test the public page at `/`, the installable app at `/play`, the built-in guide and the imprint contact flow. Maintain the [roadmap](docs/roadmap.md) alongside released rules and supported modes.
+
+
+
+## Menüreihenfolge 1.19.4
+
+Keep the Together menu ordered Internet – Spielraum, Offline – mehrere Handys, Ein Handy weitergeben. Preserve each existing action, label and flow; reordering must not start or mutate a game.
+
+
+## Direct joining and local discard
+
+Keep joining concise: name, primary offline QR card, collapsed code alternative requiring Internet, collapsed WLAN/diagnostics help and contextual Back/discard. Beenden must offer explicit local discard even when peers are absent, pending or unsupported. Local discard needs confirmation, persists removal before forgetting, guards generation/session/game identity, cancels transient UI and clears only direct access. No fabricated shared leave, forfeit, result, host migration or new game message. Preserve connected shared leaving at −10. On 11 November the user confirmed creating a two-phone direct session over hotspot without Internet; do not overstate that as full-game/background/recovery acceptance.
+
+
+## Direct roll visibility
+
+While a connected direct player waits for the roller’s first choice, render the six authoritative public dice as a compact noninteractive preview above the score strip. Preserve canAct, hidden sheets, confirmed-turn hiding, pause/pending state and the existing active dice controls. No new transport, timer, dice generation or protocol capability.
+
+
+## Compact room surfaces
+
+Use compact theme-aware card surfaces matching game UI, 9/10-pixel padding, 12-pixel radius, no large seasonal fills or nested mode pills. Put mode and code/count/round in one wrapping metadata row under the title; preserve complete participant names and bold/crown host markers. Remove redundant sorting explanations and the home mode-count paragraph. All Rooms uses a 44-pixel labelled remove-access icon beside Open, still with the existing confirmation; home has Open only. Preserve three-card priority, search/filter/page state and all transport/gameplay rules.
+
+
+## Saved games overview 1.19.0
+
+Keep one combined home section for saved Internet, direct and local games, at most three cards, known actionable turns first then last-opened order. All Rooms holds the complete list with local search/filter and ten entries per page. Never delete access, add requests or reset drafts when browsing. Each card names the mode independently of reachability and lists participants. Bold/crown marks the actual current Internet host or original direct host, never guessed from display names. Include only name/host booleans in the existing authenticated index; bound cached names to six/24 characters, clear on denied/missing access and accept legacy absent lists.
+
 
 ## Direct names and contextual leaving
 
@@ -54,6 +91,7 @@ This is the public source snapshot for Farbfeld. Keep changes scoped to the requ
 ## Hosted source and GitHub documentation
 
 - Maintain [CONTRIBUTING.md](CONTRIBUTING.md), [the source workflow](docs/source-workflow.md) and [the publication record](docs/publication.md), together with the existing feature guides. They are included in the release/version/link guard.
+- Update the public GitHub review branch for each hosted release. Record the verified public commit beside the deployed version.
 - Keep shared technical behavior aligned between the hosted source and GitHub through reviewed changes. Preserve their separate history, environment manifests and public/private documentation boundaries. Do not assume automatic synchronization or deployment.
 - A documentation-only/source-publication change keeps the application version and does not by itself release a changed application. Record the actual verification, public commit and separately deployed state without claiming they are identical.
 
