@@ -1,6 +1,6 @@
 # Source and documentation workflow
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Keep the public review branch current
 

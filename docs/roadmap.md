@@ -1,6 +1,6 @@
 # Priorisierte Spielideen
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Freigabe am 18. November 2026
 

@@ -1,6 +1,6 @@
 # Optionaler Luftangriff
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 Treffer, leeres Ziel und Freigabeimpuls lassen sich unter **Hilfe & Diagnose → Animationen testen** abspielen. [Animationsvorschau](offline-diagnostics.md#animationsvorschau)
 

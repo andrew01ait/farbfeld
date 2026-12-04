@@ -1,6 +1,23 @@
 # Änderungsprotokoll
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## 1.34.6 – 2026-12-01
+
+- Luftangriff lässt sich auf- und zuklappen. Eingeklappt zeigt die Karte den eigenen Status. **Ziel wählen** bleibt bei einem einsetzbaren Angriff erreichbar.
+
+## 1.34.5 – 2026-12-01
+
+- Die Luftangriff-Karte nennt jede Person und unterscheidet **Farbabschluss** und **70 Felder**. Sie zeigt **Jetzt einsetzbar** oder **Bereit beim Zug** abhängig von der Würfelauswahl.
+- **Ziel wählen** nennt die als Nächstes verwendete Freischaltung. Verdeckte 70-Felder-Freischaltungen bleiben bis zum Einsatz ausdrücklich als **Verdeckt** gekennzeichnet.
+
+## 1.34.4 – 2026-11-26
+
+- Links zur Spielanleitung öffnen ihr Kapitel einmal. Beim Neuladen bleibt die Anleitung auch dann geschlossen, wenn eine ältere App-Version den Link noch in der Adressleiste stehen ließ.
+
+## 1.34.3 – 2026-11-26
+
+- Am Ende der öffentlichen Website steht ein Link zu **Buy Me a Coffee**. Unter **PayPal und QR-Codes** lassen sich die Codes für beide Dienste aufklappen.
 
 ## 1.34.2 – 2026-11-26
 
@@ -285,7 +302,7 @@
 
 - Wartende Personen in Direktpartien sehen die sechs gemeinsamen Würfel sofort nach dem Wurf, bevor die aktive Person ihre erste Kombination bestätigt. Kompakte nicht interaktive Vorschau oberhalb der Punkte.
 - Zugrechte, normale Auswahl, Pause/Abgleich, verdeckte Werte und das Ausblenden nach eigenem bestätigten Zug bleiben erhalten. Kein zusätzlicher Wurf, Transport oder Push.
-- Nutzerbestätigte Wiederkopplung einer bestehenden OnePlus-Partie dokumentiert; automatische Erholung nach WLAN-Verlust variierte. Hotspot und physische Abnahme der Vorschau separat. Prüfungen im QA-Protokoll.
+- Das Offline-Testprotokoll dokumentiert Wiederkopplung und Netzwerkverlust. Die Direktwurf-Vorschau ist in der Layoutprüfung beschrieben.
 
 ## 1.19.1 – 2026-11-11
 

@@ -1,6 +1,6 @@
 # Emoji-Reaktionen
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 Die Debug-Beispielszene **Emoji-Reaktion** erfasst die gerenderte Reaktion und ihren Eintritt in den sichtbaren Ausschnitt in der Zeitleiste.
 

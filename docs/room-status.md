@@ -1,6 +1,6 @@
 # Raumstatus, Zuganzeige und Wartezeit
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Offene Züge und Ergebnisse · 1.25.3
 

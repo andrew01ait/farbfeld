@@ -22,7 +22,7 @@ import {RoomBook,RoomDrafts,MAX_SAVED_ROOMS,savedGamesPreview,filterSavedGames} 
 import {RoomConnectionState,connectionLabels,directPlayerStatus,homeRoomStatus,roomPollDelay,RoomPollScheduler} from './room-status.js';
 import {animationPreviewHTML,animationScene,mountAnimationPreview} from './animation-preview.js';
 import {animationGameScene} from './animation-game.js';
-import {tutorialHTML,mountTutorial} from './tutorial.js';
+import {consumeTutorialLink,tutorialHTML,mountTutorial} from './tutorial.js';
 const CLIENT_FEATURES=[HIDDEN_FEATURE,BOARD_FEATURE,REACTION_FEATURE,REACTION_EXTRA_FEATURE,BONUS_FEATURE,RANDOM_BOARD_FEATURE,MINE_FEATURE,LEAVE_FEATURE,VARIANTS_FEATURE,TREASURE_HUNT_FEATURE,HIDDEN_MINES_FEATURE,MINE_COVERAGE_FEATURE];
 const demoId=window.frameElement?.dataset.animationGame;
 const gameDemo=animationScene(demoId)?animationGameScene(demoId):null;
@@ -1442,12 +1442,15 @@ pwa=createPwa(info=>{
   else{const footer=$('.game-footer .status-dot');if(footer&&screen!=='room'&&screen!=='direct')footer.innerHTML=`<i class="dot"></i>Automatisch gespeichert · ${offlineReady?'Offline bereit':info.status==='checking'?'Offline wird vorbereitet':'Offline-Status in Einstellungen'} · v${APP_VERSION}`;}
 },()=>toast('Farbfeld ist als App installiert. Viel Spaß!'));
 pwa.check();
-const invite=new URL(location.href).searchParams.get('room');if(invite){if(roomBook.get(invite.toUpperCase()))openSavedRoom(invite.toUpperCase());else roomSetup();}
-const tutorialTopic=new URL(location.href).searchParams.get('anleitung');if(tutorialTopic!==null&&!invite)showTutorial(tutorialTopic);
+const launchUrl=new URL(location.href);
+const invite=launchUrl.searchParams.get('room');
+const tutorialTopic=consumeTutorialLink(launchUrl);
+if(invite){if(roomBook.get(invite.toUpperCase()))openSavedRoom(invite.toUpperCase());else roomSetup();}
+else if(tutorialTopic!==null)showTutorial(tutorialTopic);
 
-if(new URL(location.href).searchParams.get('umzug')==='1')appRecovery();
+if(launchUrl.searchParams.get('umzug')==='1')appRecovery();
 
-if(new URL(location.href).searchParams.has('direct')&&direct.saved){screen='direct';render();}
+if(launchUrl.searchParams.has('direct')&&direct.saved){screen='direct';render();}
 
 if(roomBook.entries().length&&screen==='home')pollRoom();
 

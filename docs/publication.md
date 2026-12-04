@@ -1,6 +1,10 @@
 # Public source snapshot
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## Public source 1.34.6 · 4 December 2026
+
+The review branch matches the published Farbfeld game and landing page through 1.34.6. It includes the one-time guide link, the per-player airstrike statuses, collapsible airstrike details and the release notes for installed PWAs. The public checkout uses generic configuration and fictional example players.
 
 ## Public source 1.34.2
 

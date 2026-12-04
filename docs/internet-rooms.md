@@ -1,6 +1,6 @@
 # Internet-Spielräume
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Luftangriff in neuen Raumspielen
 
@@ -127,7 +127,7 @@ Ab 1.10.0 lässt sich die Emoji-Größe durch Halten wählen. Größe und Bewegu
 
 229 Tests, Raum-/Kopplungsintegration, JavaScript, TypeScript und Dokumentationsprüfung bestanden. Drei Lebensdauer-Regressionen schlugen vor der Korrektur fehl. Neue Fälle prüfen volle Partie und anschließenden Rematch im gleichen Raum nach zwei simulierten Jahren, Zugriff auf alte gespeicherte aktive Räume, unabhängige Präsenzbereinigung sowie Bindung und einmaligen Push an eine aktuelle Spielgelegenheit trotz alter Raumfrist. Die Zeit wird kontrolliert simuliert, kein jahrelanger Realbetrieb und keine echte Android-Push-Abnahme.
 
-Produktionsprüfung am 5.11.2026: Ein erhaltener Bestandsraum mit bereits verstrichener Frist lieferte vor der Veröffentlichung authentifiziert HTTP 404 und danach HTTP 200. Laufende Partie und zwei Mitglieder vorhanden; die gespeicherte Spielversion blieb unverändert. Die Prüfung nutzte ausschließlich den regulären Lese-Endpunkt; keine Partie wurde gestartet, zurückgesetzt oder ersetzt. Produktions-Zugangsschlüssel, Namen und Spielblätter wurden nicht ins Repository übernommen. Browser- und Android-Oberfläche nicht zusätzlich abgenommen.
+Der Regressionstest prüft den Zugriff auf einen bestehenden Raum mit historischer Frist. Die Raumversion bleibt bei einem Lesezugriff erhalten.
 
 1.11.0 ersetzt die dauerhafte Aufbewahrung aus 1.10.2 durch echte Inaktivitäts-Bereinigung, ohne den alten Fehler einer festen Frist ab Erstellung wieder einzuführen. Tests simulieren Kalendergrenzen; reale Android-/Hotspot-/Push-Abnahme bleibt eigenständig.
 

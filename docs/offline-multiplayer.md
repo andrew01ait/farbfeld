@@ -1,6 +1,6 @@
 # Offline auf zwei bis sechs Handys
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Luftangriff in neuen Direktpartien
 
@@ -50,7 +50,7 @@ Vor Spiel erstellen kann der Gastgeber optional einen Namen mit bis zu 48 Zeiche
 
 ## WLAN-Test und Wiederkopplung 1.17.4
 
-Nutzerbestätigt am 10.11.2026: OnePlus Open als A/Gastgeber, OnePlus 7T als B/Gast, beide Chrome 157/PWA 1.17.3. QR-Angebot mit drei Teilen und Gegenantwort erfolgreich; drei gemeinsame WLAN-Runden, beidseitig gleicher Stand bei Wurf 4. Nach B-WLAN-Abbruch pausieren beide sicher bei Revision 12. A konnte zuvor keinen neuen QR vorbereiten, weil Android trotz vorhandener Host-/UDP-Kandidaten weiter gathering meldete. 1.17.4 bevorzugt vollständige Sammlung und verwendet nach höchstens 20 Sekunden ersatzweise eine feste Beschreibung mit vorhandenen lokalen UDP-Kandidaten; ohne nutzbare Daten bleibt der Fehler. Ein neuer QR-Vorgang koppelt den bestehenden Platz, keine neue Partie. Der manuelle Antwortscan startet keinen künstlichen Host-Timeout mehr. Am 11.11.2026 hat der Nutzer die Wiederkopplung einer bestehenden Partie bestätigt; genaue Appversion nicht angegeben. Kopplung und Erstellung einer Sitzung per Hotspot ohne Internet wurden später am 11.11.2026 vom Nutzer bestätigt; vollständige Partie, Hintergrund und die neuen Varianten bleiben physisch separat.
+1.17.4 wartet beim erneuten Koppeln auf vollständige Kandidatensammlung. Nach höchstens 20 Sekunden kann der vorhandene lokale UDP-Kandidat verwendet werden. Der neue QR-Vorgang koppelt den gespeicherten Platz. Über das Offline-Testprotokoll lässt sich der Ablauf prüfen.
 
 ## Neue Partien mit Zusatzregeln
 
@@ -123,7 +123,7 @@ Ab 1.7.0 sind Benachrichtigungen ein separater, standardmäßig ausgeschalteter 
 
 Automatisiert geprüft: Gruppen bis sechs, vollständige Partien, Rollen-/Aktionsschutz, Unterbrechung/gezielte Wiederkopplung, gespeicherter Neustart, Code-Zuordnung und Ablauf, QR-Bildpixel, Scannerlebenszyklus, Offline-Dateien, neue Bretter und Reaktionen. Teile der direkten Netzwerktests verwenden simulierte Session-Transporte. Die Cloudumgebung konnte keine erfolgreiche reale WebRTC-/Hotspot-Verbindung mit lokalen ICE-Kandidaten bestätigen.
 
-**Physischer WLAN-Grundtest und erneute Kopplung einer bestehenden Partie auf zwei OnePlus-Handys sind durch den Nutzer bestätigt. Automatische Erholung nach WLAN-Verlust gelang unterschiedlich; Hotspot ohne Internet bleibt offen.** Das betrifft lokale Direktverbindung, Wiederkopplung, Installation und Hintergrundbetrieb. Der getrennte Internet-Push-Selbsttest wurde inzwischen auf dem Android-Handy vom Nutzer bestätigt; daraus folgt keine Offline-WebRTC-Abnahme. [Push-Prüfumfang](notifications.md). Historische Prüfstände und Screenshots sind im [CHANGELOG](../CHANGELOG.md) erhalten; datierte Recherche mit Primärquellen in [offline-research-2026-10-30.md](offline-research-2026-10-30.md).
+Prüfe WLAN und Hotspot auf zwei Geräten. Teste den Erstbeitritt, die Wiederkopplung des gespeicherten Platzes und den Verbindungsverlust. Die Internet-Benachrichtigungen haben einen eigenen [Prüfumfang](notifications.md).
 
 ## Verbindungsindikator ab 1.9.0
 

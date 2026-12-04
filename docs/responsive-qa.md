@@ -1,6 +1,30 @@
 # Responsive QA
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## Aufklappbare Luftangriff-Karte · 1.34.6
+
+Chromium prüfte 70 Beispielansichten mit zwei oder sechs Personen in 14 Telefon-, Tablet- und Desktopgrößen. Die Beispiele deckten gesperrte und einsatzbereite Angriffe, das ältere Schema mit einer Freischaltung sowie verdeckte Punkte ab. Im eingeklappten Zustand passten Kurzstatus und erreichbare Zielwahl in die Karte. Aufgeklappt blieben Tabelle und Bedienelemente innerhalb der Kartenbreite. Kartenkopf, Hilfe und aktive Zielwahl erreichten mindestens 44 CSS-Pixel Höhe. Die Würfelsteuerung blieb in den eigenen Auswahlansichten vorhanden.
+
+Enter und Leertaste schalteten die Details um. Der Wechsel zum gegnerischen Spielfeld erhielt den Öffnungszustand. Hilfe und Zielwahl öffneten ihre Dialoge auch bei eingeklappter Karte. Die Prüfung nutzte synthetische Raumantworten und Browsergrößen.
+
+## Luftangriffe je Person · 1.34.5
+
+Chromium prüfte 84 synthetische Raumansichten in der Telefon-, Tablet- und Desktop-Matrix sowie bei 680×650 und 681×651. Die Beispiele hatten zwei oder sechs Personen, lange Namen, offene und verdeckte Punkte, einen alten Stand mit einer Freischaltung sowie wartende, einsetzbare und eingesetzte Angriffe. Zeilen und Spalten blieben innerhalb der Karte. Hilfe und Zielwahl maßen mindestens 44×44 CSS-Pixel. Die tatsächlich gerenderte Würfelsteuerung blieb in den eigenen Auswahlansichten vorhanden.
+
+Enter auf **Ziel wählen** öffnete den angekündigten Angriff für Farbabschluss und 70 Felder. Beide Dialoge ließen sich abbrechen. Die Hilfe erläuterte die verdeckte Freischaltung. Die Messung verwendete Browsergrößen und synthetische Raumantworten.
+
+## Spielanleitung beim Neuladen · 1.34.4
+
+In der veröffentlichten Version 1.34.3 ließ sich der Fehler in Chromium nachstellen. Nach dem Schließen öffnete Neuladen denselben Dialog erneut. Drei Regressionstests prüfen den einmaligen Aufruf des Grundspiels und eines benannten Kapitels, alte Anleitungsadressen beim Neuladen und den normalen Spielstart. Die Tests prüfen auch, dass die übrigen Startparameter, der Seitenanker und der vorhandene Verlaufseintrag erhalten bleiben.
+
+In der Chromium-Vorschau startete das angebotene Update von 1.34.3 auf 1.34.4 aus einem betroffenen Tab direkt auf der Spielübersicht unter `/play`. Anschließend öffnete der Link auf der Website das Kapitel Schatzsuche. Neuladen bei geöffneter Anleitung und nach dem Schließen führte jeweils zur Übersicht. Das Fragezeichen öffnete die Grundspiel-Anleitung erneut.
+
+## Freiwillige Unterstützung auf der Website · 1.34.3
+
+In der verwalteten Chromium-Vorschau blieben **Buy Me a Coffee** und **PayPal und QR-Codes** in den zwölf Größen der Matrix sowie 656×700 und 657×700 innerhalb der Seitenbreite. Beide Aktionen maßen mindestens 44 CSS-Pixel in beiden Richtungen. Der Bereich saß unter der Spielschaltfläche vor dem Footer. Auf schmalen Bildschirmen stand der Link unter der Beschreibung.
+
+Die QR-Codes waren zunächst eingeklappt. Browserklick und Eingabetaste öffneten den Bereich. Der lokale Decoder las in allen 14 Größen beide Codes mit den exakten Adressen aus der Vorlage. **Buy Me a Coffee** öffnete das Profil. Die PayPal-Adresse führte im Desktopbrowser zur allgemeinen App-Seite. Die Website zeigt PayPal daher als QR-Code zum Scannen in der App.
 
 ## Öffentliche Website und Impressum · 1.34.2
 
@@ -22,7 +46,7 @@ Beide Quellen bestanden 434 Regressionen einschließlich des echten DirectSessio
 
 Tatsächlich durchgeklickt: Codealternative öffnen und ungültige achtstellige Eingabe abweisen, Beenden → lokal verwerfen → Zurück mit erhaltener Partie, erneut Beenden → Verwerfen → zusätzliche Bestätigung → Startseite ohne Direktkarte. Der UI-Test verwendet lokale synthetische DirectGame-Zustände und keine Produktivpartie. Unit-Prüfungen verifizieren gespeicherte Entfernung und Fehlerverhalten unabhängig davon; kein erfundener gemeinsamer Ausstieg, Statistik-/RNG-Eingriff oder neuer Transport.
 
-Separates Nutzerfeedback bestätigt nun zusätzlich Kopplung und Erstellen einer Direktpartie auf zwei offline befindlichen OnePlus-Handys im direkten WLAN-Hotspot ohne Internet. Genaue installierte Version nicht angegeben. Vollständige Hotspot-Partie, Hintergrund, zuverlässige automatische Erholung nach jedem Verlust sowie physische Abnahme der neuen Beitritts-/Verwerfen-Oberfläche bleiben eigenständige Prüfschritte.
+Kopplung im Hotspot, vollständige Partie und Wiederaufnahme nach einem Verbindungsverlust werden auf Geräten geprüft.
 
 
 
@@ -32,7 +56,7 @@ Beide Quellen bestanden 423 Regressionen einschließlich fünf neuer Fälle mit 
 
 134 tatsächliche lokale Browseransichten: acht Direktzustände in den zwölf verbindlichen Größen plus 380×650, 381×651, 759×800 und 760×800; zusätzlich wartende Vorschau in allen sechs Designs bei 393×851. Keine horizontale Seiten-/Vorschauüberbreite, sechs sichtbare Würfel nur in den passenden Warteständen, keine interaktive oder schwebende Vorschau. Der tatsächliche UI-Ablauf vor Wurf → Vorschau unmittelbar nach Wurf → drei freigegebene Farbwürfel nach erster Bestätigung → eigener Passzug und nächste Würfelberechtigung wurde durchgeklickt. Der Test verwendet echte DirectGame-Zustandsnachrichten über einen lokalen synthetischen Transport, keine physische WebRTC-Verbindung.
 
-Nutzerfeedback vom 11.11. bestätigt separat die Wiederkopplung einer bestehenden OnePlus-Partie und Verlustdetektion nach WLAN-Abschalten; automatische Erholung gelang einmal direkt, einmal mit neuer Kopplung. Genaue installierte Version nicht angegeben. Neue Vorschau auf beiden Handys und Hotspot ohne Internet bleiben physisch zu prüfen. Keine produktiven Spiele oder Push-Nachrichten für diese Prüfung verändert.
+Die gerenderte Würfelvorschau deckt die Anzeige vor der ersten Auswahl ab. Wiederkopplung und Hotspot bleiben eigene Gerätetests.
 
 
 

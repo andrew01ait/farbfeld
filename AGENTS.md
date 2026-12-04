@@ -1,6 +1,12 @@
 # Farbfeld contributor instructions
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## Website und aufklappbare Luftangriff-Karte
+
+Die öffentliche Website verlinkt auf `/play` und die Spielanleitung. Entferne den Startparameter `anleitung` einmal über `replaceState`. Erhalte dabei andere Startparameter und den bestehenden Verlaufseintrag. Hinterlege Kontaktdaten im Impressum über die Laufzeitkonfiguration.
+
+Die Luftangriff-Karte startet eingeklappt. Aktualisierungen derselben Partie und Person erhalten den Öffnungszustand. Zielwahl und Hilfe bleiben bei eingeklappter Karte erreichbar. Die Zielaktion benennt ihre Freischaltung. Die Tabelle zeigt ungenutzte fremde 70-Felder-Angriffe bei verdeckten Punkten als **Verdeckt**.
 
 ## Public website and game releases
 
@@ -20,7 +26,7 @@ Keep joining concise: name, primary offline QR card, collapsed code alternative 
 
 ## Direct roll visibility
 
-While a connected direct player waits for the roller’s first choice, render the six authoritative public dice as a compact noninteractive preview above the score strip. Preserve canAct, hidden sheets, confirmed-turn hiding, pause/pending state and the existing active dice controls. No new transport, timer, dice generation or protocol capability. OnePlus existing-match re-pairing and loss detection were user-confirmed on 11 November 2026; automatic recovery varied. Exact installed version was not supplied; two-phone hotspot pairing/session creation without Internet was subsequently user-confirmed.
+While a connected direct player waits for the roller’s first choice, render the six authoritative public dice as a compact noninteractive preview above the score strip. Preserve canAct, hidden sheets, confirmed-turn hiding, pause/pending state and the existing active dice controls. No new transport, timer, dice generation or protocol capability.
 
 
 ## Compact room surfaces
@@ -85,6 +91,7 @@ This is the public source snapshot for Farbfeld. Keep changes scoped to the requ
 ## Hosted source and GitHub documentation
 
 - Maintain [CONTRIBUTING.md](CONTRIBUTING.md), [the source workflow](docs/source-workflow.md) and [the publication record](docs/publication.md), together with the existing feature guides. They are included in the release/version/link guard.
+- Update the public GitHub review branch for each hosted release. Record the verified public commit beside the deployed version.
 - Keep shared technical behavior aligned between the hosted source and GitHub through reviewed changes. Preserve their separate history, environment manifests and public/private documentation boundaries. Do not assume automatic synchronization or deployment.
 - A documentation-only/source-publication change keeps the application version and does not by itself release a changed application. Record the actual verification, public commit and separately deployed state without claiming they are identical.
 

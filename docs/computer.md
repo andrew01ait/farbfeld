@@ -1,6 +1,6 @@
 # Computer-Stärken
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Schatzsuche 1.23.0
 

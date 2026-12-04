@@ -1,6 +1,6 @@
 # Architektur
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Öffentliche Website
 
@@ -10,11 +10,15 @@ Die Route `/impressum` liefert die Kontaktdaten aus der Laufzeitkonfiguration er
 
 ## Spielanleitung ab 1.34.0
 
+Beim regulären App-Start entfernt Farbfeld den Parameter `anleitung` aus dem aktuellen Verlaufseintrag. Eine neue Navigation öffnet das angeforderte Kapitel. Ein Neuladen mit einer alten Anleitungsadresse überspringt den Dialog. Raumparameter, weitere Startoptionen, Fragment und Verlaufszustand bleiben erhalten.
+
 `tutorial.js` enthält acht Kapitel mit 27 Schritten und je einem lokalen Standbild und H.264-Clip pro Schritt. Der ausgewählte Clip liest die vollständige Datei aus dem Offline-Cache, bevor der native Player innerhalb der Datei sucht. Themen- und Schrittwechsel beenden die alte Wiedergabe, geben ihre Quelle frei und laden nur den neu gewählten Clip. Aufnahmen zeigen Ausschnitte aus gerendertem Farbfeld mit Beispieldaten.
 
 ## Luftangriff ab 1.33.0
 
 `game.mines.schema` bestimmt die Freischaltungen. Schema 1 führt wie bisher die Farbfreischaltung. Schema 2 ergänzt `coverage.unlocked` und `coverage.used`. Autoritativ prüft die Engine 70 bestätigte Kreuze des Zugspielers nach Minenauflösung. Andere aktive Personen behalten ihre Freigabe auch bei späterem Schaden. Angriffskosten ergeben sich aus der Summe der eigenen verbrauchten Freigaben. `airstrike-coverage-v1` wird bei Internet und Direkt beim Start geprüft. In einer verdeckten Projektion ist ungenutzte fremde Flächenbereitschaft verborgen. Die Kennung der einzelnen Freigabe bindet den Angriff an die Auswahl. Das äußere Spielschema bleibt 1, Direktprotokoll 2 bleibt gültig.
+
+Die Status-Tabelle verwendet die bestätigten Freischaltungen zusammen mit der aktuellen Würfelauswahl je Person. Der eigene Knopf und der Status **Jetzt einsetzbar** berücksichtigen ausstehende Bestätigung und Direktverbindung. Bei verdeckten Partien zeigt die Tabelle für eine ungenutzte fremde Flächenfreigabe **Verdeckt**, auch wenn der Client die vollständige Partie ausführt.
 
 ## Brett-Zoom und Spaltenbeschriftung
 

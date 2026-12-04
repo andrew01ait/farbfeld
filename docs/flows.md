@@ -1,6 +1,6 @@
 # Abläufe
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Website, Spiel und Impressum öffnen
 
@@ -10,11 +10,13 @@ Die öffentliche Startseite erklärt Spielablauf und Varianten. **Jetzt spielen*
 
 Das **Fragezeichen** oder `/play?anleitung` öffnet die Spielanleitung. Wähle ein Thema und gehe mit **Weiter** durch die Beispiele. Die nummerierten Schritte öffnen dieselben Clips direkt. Unter dem Clip erklären **So zählen die Punkte** und **Regeln im Überblick** Wertung und Voraussetzungen. **Grundregeln im Detail** öffnet die ausführlichen Spielregeln.
 
+Ein Link zu einem Kapitel öffnet es einmal. Beim Neuladen oder Aktualisieren bleibt die Anleitung geschlossen. Du kannst sie über das Fragezeichen oder denselben Link wieder öffnen.
+
 ## Luftangriff freischalten
 
 In einer neuen Partie mit der Zusatzregel gibt ein gewerteter gegnerischer Farbabschluss einen Angriff frei. Ein bestätigter Stand mit 70 Kreuzen auf einem einzelnen Gegnerbrett gibt unabhängig davon einen weiteren frei. Bei beiden bereiten Angriffen nutzt **Ziel wählen** zuerst die Farbfreischaltung. Ziel bestätigen → 5 Punkte Einsatz → der normale Zug steht weiterhin bereit. Die Regeln und Ablaufdiagramme für alte Stände gelten weiter. [Luftangriff](mines.md)
 
-Das **?** in der Luftangriff-Karte zeigt Freischaltungen, Kosten und Brettmarkierungen für die aktuelle Partie. Die Statuschips stehen direkt unter dem Titel.
+Tippe auf **Luftangriff**, um die Zeilen für **Du** und die Mitspielenden zu sehen. Schau in die Spalte der gewünschten Freischaltung. **Jetzt einsetzbar** steht während der eigenen Würfelauswahl dort. **Ziel wählen** nennt die Freischaltung, mit der du angreifst, und bleibt während der Auswahl auch bei eingeklappter Karte verfügbar. Das **?** erklärt die Freischaltungen, Kosten und Brettmarkierungen für die aktuelle Partie.
 
 ## Zum Spielfeld springen
 

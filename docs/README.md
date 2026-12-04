@@ -1,6 +1,16 @@
 # Farbfeld documentation
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
+
+## Aktueller Prüfbereich · Client 1.34.6
+
+[Aufklappbare Luftangriff-Karte](responsive-qa.md#aufklappbare-luftangriff-karte--1346) mit Kurzstatus und erreichbarer Zielwahl in 70 Beispielansichten.
+
+[Luftangriffe je Person](responsive-qa.md#luftangriffe-je-person--1345) mit 84 gerenderten Raumansichten. Die Anzeige unterscheidet den freigeschalteten Angriff vom Angriff während der eigenen Würfelauswahl.
+
+[Spielanleitung beim Neuladen](responsive-qa.md#spielanleitung-beim-neuladen--1344) und [Anleitung erneut öffnen](flows.md#spielanleitung-ansehen).
+
+[Freiwillige Unterstützung](responsive-qa.md#freiwillige-unterstützung-auf-der-website--1343) mit Profil-Link und zwei aufklappbaren QR-Codes. Beide Codes wurden in 14 Browsergrößen decodiert.
 
 ## Client 1.34.2
 
@@ -23,7 +33,7 @@ Client 1.19.4 zeigt Internet – Spielraum zuerst im Menü Zusammen. Prüfung de
 
 ## Client 1.19.3: Direktwurf
 
-Kompakte Vorschau aller sechs Würfel während die aktive Person zuerst wählt, ohne vorzeitige Auswahlaktionen. 423 Regressionen, TypeScript, beide API-Integrationen und 134 Browseransichten bestanden; Nachweis in [QA](responsive-qa.md). Nutzerbestätigte Wiederkopplung und wechselndes automatisches Erholen nach WLAN-Verlust: [Offline-Testprotokoll](offline-diagnostics.md). Physische Prüfung der neuen Vorschau und Hotspot ohne Internet separat.
+Kompakte Vorschau aller sechs Würfel während die aktive Person zuerst wählt, ohne vorzeitige Auswahlaktionen. 423 Regressionen, TypeScript, beide API-Integrationen und 134 Browseransichten bestanden; Nachweis in [QA](responsive-qa.md).
 
 
 ## Oberfläche in Client 1.19.2

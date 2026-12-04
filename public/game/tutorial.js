@@ -129,6 +129,17 @@ const lessons=[
 
 const playIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14l11-7z"/></svg>';
 
+export function consumeTutorialLink(url, browser = window) {
+ const topic = url.searchParams.get('anleitung');
+ if (topic === null) return null;
+
+ url.searchParams.delete('anleitung');
+ browser.history.replaceState(browser.history.state, '', url.href);
+ // Older versions kept the guide link in the address bar even after closing it.
+ const navigation = browser.performance.getEntriesByType?.('navigation')?.[0];
+ return navigation?.type === 'reload' ? null : topic;
+}
+
 export function tutorialHTML(selected){
  const lesson=lessons.find(item=>item.id===selected)??lessons[0];
  const options=lessons.map(({id,title})=>'<option value="'+id+'"'+(id===lesson.id?' selected':'')+'>'+title+'</option>').join('');

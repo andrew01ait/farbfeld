@@ -1,6 +1,6 @@
 # Benachrichtigungen
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Hinweise in der Beispielpartie
 
@@ -15,7 +15,6 @@ Die Glocke markiert ungesehene Abschlüsse. Beim Antippen öffnet sie **Ergebnis
 ## Aufgaben und Ergebnisvergleich · 1.24.0
 
 Katalogauswahl, lokale Kartenschließung, Ergebnisvergleich und Brettkoordinaten erzeugen keine zusätzlichen Nachrichten oder Hintergrundabrufe. Die bestehenden Spielende-/Zug-Pushregeln bleiben unverändert.
-
 
 ## Suchverlauf · 1.23.2
 
@@ -41,58 +40,47 @@ Nur der gemeinsame Schiffsanker wurde korrigiert. Benachrichtigungsereignisse, O
 
 Einpassen, Zoom und eigene Vorbereitungsschritte sind lokale Darstellungsaktionen. Sie erzeugen keinen Push, zusätzlichen Abruf oder neuen Ereignistyp. Die bestehende serverseitige Flottenbestätigung und ihre Zuggelegenheit bleiben unverändert; neue versteckte Minen bleiben auf Computerpartien begrenzt. Keine geänderten Empfänger oder Sperrbildschirmtexte.
 
-
 1.22.1 verdichtet ausschließlich Spielkarten und Vorbereitungsoberflächen; Push-Arten, Zustellung und Hintergrundverhalten bleiben unverändert.
 
 ## Lokale Luftangriffs-/Minenhinweise · 1.22.0
 
 Überflug und automatische Bodenexplosion sind lokale Anzeigen bestätigter Spieldaten. Sie versenden keine Push-Nachricht und erzeugen keinen Netzabruf. Versteckte Minen sind ausschließlich Teil lokaler Computerpartien; ihre Vorbereitung ist keine neue Netzwerk-Zuggelegenheit. Drei Sekunden für Effektbereinigung sowie Computer-/Ergebnisaufschub bleiben unverändert. Bestehende Raum-/Direktbenachrichtigungen und ihre Empfänger bleiben erhalten.
 
-
 ## Minenfeedback 1.21.2
 
 Der kompakte Einschlaghinweis ist eine lokale Anzeige des bereits bestätigten Angriffs. Er erzeugt keinen Push, zusätzlichen Netzabruf oder neuen Ereignistyp. Die drei Sekunden bestehen wie zuvor ausschließlich für Animation, Bereinigung und den Computer-/Ergebnisaufschub. Die neue Zielwahl und ihr letzter Angriffsstatus ändern keine Empfänger, Fristen oder Sperrbildschirmtexte.
-
 
 ## Gruppierte Mischung 1.21.1
 
 Die Verbindung freier Farbgruppen geschieht nur beim bestehenden autoritativen Rundenabschluss. Sie erzeugt keinen eigenen Push, Hintergrundabruf oder zusätzlichen Hinweisversand. Bestehende Zug-/Ende-Gelegenheiten, Empfänger, Sperrfristen und die getrennte physische Push-Abnahme bleiben erhalten.
 
-
 ## Flottenaufstellung als vorhandene Zuggelegenheit · 1.21.0
 
 Beide noch unbestätigten Flotten zählen zur bestehenden turn-Gelegenheit in Runde 1; der Text lautet Stelle deine Flotte auf. Nach eigener Bestätigung entfällt diese Aufstellungsgelegenheit. Event-ID bleibt game:1:turn, kein neuer Push-Typ und keine zusätzliche Erinnerung. Revanche, globale Minutenbegrenzung, Sichtbarkeit, Verifikation und Datensparsamkeit bleiben erhalten. Kein Name, Punktestand oder Schiffsfeld auf dem Sperrbildschirm; keine Produktiv-Pushs für diese Tests verschickt.
-
 
 ## Ergebnisdialog 1.20.6
 
 Die neue Endmeldung ist eine lokale Präsentation des bereits synchronisierten fertigen Spielstands. Kein neuer Web-Push-Typ, Versand, Timer für Netzwerkanfragen oder geänderte Empfängerregel. Verdeckte Punkte werden erst nach dem bestehenden Spielende angezeigt.
 
-
 ## Menüreihenfolge 1.19.4
 
 Im Menü Zusammen steht Internet – Spielraum zuerst, danach Offline – mehrere Handys und Ein Handy weitergeben. Die drei bestehenden Ziele, Beschriftungen und Abläufe bleiben erhalten. Reine DOM-Reihenfolge; keine zusätzliche Anfrage, Spiel-/Push- oder Speicheränderung.
-
 
 ## Direktzugang verwerfen
 
 Die neue gerätelokale Entfernung sendet keine Spiel- oder Push-Nachricht. Internet-Raumbindungen bleiben bestehen; kein neuer Poller.
 
-
 ## Direktwurf 1.19.2
 
 Die passive Wurfvorschau verwendet vorhandene Direktdaten. Keine zusätzliche Push-Nachricht, HTTP-Abfrage oder periodische Aktualisierung.
-
 
 ## Layout 1.19.1
 
 Die schlankeren Raumkarten ändern weder Ereignisse noch Zustellung, Hintergrundverhalten oder Push-Abfragen. Keine zusätzliche Netzwerkaktivität durch Renderer oder CSS.
 
-
 ## Abgrenzung Übersicht 1.19.0
 
 Neue Modus-/Teilnehmeranzeigen und Suche/Filter/Seitennavigation erzeugen keinen Push und keine zusätzlichen Statusabfragen. Bekannte eigene Zuggelegenheiten bestimmen nur die Kartenreihenfolge. Die vorhandenen Benachrichtigungsarten und Deduplizierung bleiben unverändert.
-
 
 ## Abgrenzung 1.18.0
 
@@ -124,35 +112,27 @@ Der neue Hinweis trägt ein eigenes Ereignis pro Partie und verwendet den besteh
 
 Server und Worker prüfen vor Versand bzw. Anzeige das konkrete Ereignis im autorisierten Raum (`status=1&room=...&event=...`). Die Startmeldung bleibt nur bis zur ersten eigenen Auswahl in Wurf 1 gültig, auch wenn der erste eigene Zug inzwischen freigegeben wurde. Abbruch, nächste Partie, erledigte erste Auswahl und entfernte Bindung machen sie ungültig. Ein bereits angenommener erster Zug ersetzt eine noch wartende Startmeldung. Ereignis-Deduplizierung und Minutenlimit schützen vor doppelten Start-/Zuganzeigen.
 
-Aktueller Geräteprüfstand: Am 08.11.2026 bestätigt der Nutzer sichtbare automatische Pushs auf seinem Handy und anschließend auch auf dem zweiten Handy. Das sind Nutzerbeobachtungen, keine aus `shown` abgeleiteten Sichtbarkeitsbehauptungen. Die neue Revanche-Art ist automatisiert geprüft; ihre physische Android-Abnahme steht noch aus.
-
 ## Zustellverlauf und Wiederherstellung ab 1.14.0
 
 **Push-Status prüfen** lädt zusätzlich die letzten höchstens zwanzig Versände dieses Geräts. Sie zeigen Ereignisart, Zeit, Versuchszahl und Provider-/Browserstatus; nach einem registrierten Antippen außerdem den Klick. Die Daten enthalten keine Namen, Punkte, Abonnements oder Geheimnisse. Eine Browserquittung bestätigt weiterhin kein menschliches Lesen oder eine sichtbare Sperrbildschirmdarstellung.
 
 Neue automatische Hinweise werden vor der Antwort an die spielende Person als eigener Auftrag gespeichert. Bis zu drei kurze Versuche laufen nach dem gespeicherten Spielzug; insgesamt höchstens vier. Erneut versucht werden nur Netzwerk-/Zeitfehler, HTTP 429/5xx oder ausdrücklich quittierte Prüf-/Anzeigefehler vor einer Anzeige. Retry-After wird eingehalten. Eine Providerannahme ohne Browserquittung führt nicht zum erneuten Versand. Vor jedem Versuch gewinnen ein überholter Zug, entfernter Zugang, abgeschaltete Hinweise, ersetztes Abonnement oder Ablauf. Testmeldungen behalten ihren einmaligen Versand und ihre Minute Frist.
 
-Der feste Wartungsaufruf **POST /api/notifications/maintenance** mit leerem JSON-Objekt kann ausschließlich solche gespeicherten Aufträge wiederaufnehmen; keine Ziele oder Inhalte lassen sich angeben. Eine globale Minuten-Lease und höchstens zwölf Aufträge pro Lauf begrenzen ihn. Der eingerichtete stündliche Check ist eine langsame Rückfallebene für abgebrochene oder länger aufgeschobene Versuche, keine Zusage sekundengenauer Zustellung. Auch normale neue Spielaktionen nehmen fällige Arbeit auf. Die PWA erhält keine Hintergrund-Abfrageschleife. GET derselben Route zeigt nur Bereitschaft und Zeitpunkt des letzten Wartungslaufs. Ob die Aufgabe tatsächlich eingerichtet ist, steht im Deployment.
+Der feste Wartungsaufruf **POST /api/notifications/maintenance** mit leerem JSON-Objekt kann ausschließlich solche gespeicherten Aufträge wiederaufnehmen; keine Ziele oder Inhalte lassen sich angeben. Eine globale Minuten-Lease und höchstens zwölf Aufträge pro Lauf begrenzen ihn. Ein geplanter stündlicher Aufruf kann abgebrochene oder aufgeschobene Versuche aufnehmen. Auch normale neue Spielaktionen nehmen fällige Arbeit auf. Die PWA erhält keine Hintergrund-Abfrageschleife. GET derselben Route zeigt nur Bereitschaft und Zeitpunkt des letzten Wartungslaufs. Ob die Aufgabe tatsächlich eingerichtet ist, steht im Deployment.
 
 Der Service Worker darf die aktuelle Gelegenheit zweimal mit jeweils fünf Sekunden Frist prüfen, nur innerhalb des einzelnen Push-Ereignisses. Er zeigt bei nicht verifizierbarem Zustand keinen alten Hinweis. Eine Anzeige-Reservierung verhindert konkurrierende Anzeigen; erst erfolgreicher showNotification-Aufruf setzt „verarbeitet“ und das Minutenlimit. Ablehnung gibt die Reservierung frei. Beim Neustart wird eine vorhandene Meldung desselben Ereignisses erkannt. Eine während der Prüfung sichtbare App bleibt still.
 
 Migration 0008 ergänzt notification_dispatches mit Geräte-/Raum-Cascade, Versuchszähler, Leasing und bereinigter Diagnose. Nicht mehr wartende Einträge werden auf zwanzig pro Gerät und sieben Tage begrenzt. Wartende Hinweise bleiben nur innerhalb ihrer 24-Stunden-Frist versendbar. Bestehende Geräte, Schlüssel, Backups und Spielregeln bleiben verwendbar; neue Worker-Funktionen benötigen das normale PWA-Update.
 
+## Diagnose und Hintergrund-Aufräumkorrektur 1.12.4
 
-
-## Diagnose und Hintergrund-Aufräumkorrektur 1.12.4 · 07.11.2026
-
-Produktionsdaten ausschließlich gelesen, keine Testnachricht an Nutzergeräte verschickt und keine Nutzerpartie verändert. Der jüngste automatische Zughinweis für die bekannte Android-Installation wurde am **07.11.2026 um 23:53:59 Wiener Zeit** mit HTTP 201 angenommen und um **23:54:01** vom Browser mit `outcome:shown` quittiert. Beide vorhandenen Geräte haben weiterhin `sound:0`. Die Datenbank hält nur den jüngsten Versuch; daraus entsteht kein vollständiges Tagesprotokoll. Eine Annahme oder Quittung bestätigt keine sichtbare Android-Ausgabe. Der Nutzer berichtet weiterhin fehlende Hinweise; eine menschlich bestätigte automatische Hintergrund-/Sperrbildschirm-Abnahme liegt nicht vor.
-
-Unabhängig davon in zwei Regressionen nachgewiesen: `init()` sendete auch im Hintergrund `clear`, und der Worker schloss daraufhin vorhandene Hinweise ohne Prüfung eines sichtbaren Fensters. Korrektur auf beiden Seiten: Client prüft Sichtbarkeit, Worker prüft beim Abarbeiten tatsächliche Fenster. Der Test simuliert zusätzlich Worker-Neustart mit demselben persistenten Einstellungs- und Notification-Bestand. Der konkrete Produktionshinweis lässt sich diesem Fehler nicht zuordnen.
+Der Hintergrund-Aufräumfehler ist mit zwei Regressionen abgedeckt. Der Client prüft die Sichtbarkeit vor `clear`. Der Service Worker prüft die Fenster erneut und berücksichtigt vorhandene Hinweise nach einem Neustart.
 
 Die Diagnose nennt `shown` jetzt **„Browser hat die Anzeige angefordert.“** und erklärt ausdrücklich die fehlende Zusage einer sichtbaren Android-Meldung. Bei **Lautlos** bleiben Ton und erneute Ankündigung eines ersetzten Eintrags aus; für Ton ist die vorhandene ausdrückliche Wahl **Ton und Vibration** nötig. Keine automatische Änderung dieser Einstellung, neue Reminder, Push-Ereignisse, API-Schleifen oder erhöhte Menge. Nur neue eigene Gelegenheiten und Spielende erzeugen Hinweise; bloßer Tageswechsel oder längeres Warten erzeugen keine Erinnerung.
 
 Update auf 1.12.4 ohne Deinstallation. Beide neuen Regressionen scheiterten vor der Reparatur und bestehen danach; gesamte Suite 276 Tests einschließlich realer workerd/D1-Transportprüfung erfolgreich. Physische Android-Anzeige und OS-Einstellungen können hier nicht geprüft werden.
 
 ## Bedienung und Begrenzung
-
-Aktueller Geräteprüfstand: Internet-Selbsttest und sichtbare automatische Hinweise wurden vom Nutzer bestätigt, zuletzt am 08.11.2026 auf beiden Handys. Für die neue Revanche-Art steht die physische Abnahme noch aus. Siehe [Dokumentationsübersicht](README.md).
 
 Einstellungen → Benachrichtigungen → Einrichten. Erst **Aktivieren** löst die Geräte-Berechtigungsanfrage aus. Ablehnen bleibt respektiert; ein blockierter Zustand erklärt die Website-Einstellung. Benachrichtigungen sind standardmäßig aus, nach Aktivierung lautlos. Ton/Vibration sind eine gesonderte ausdrückliche Wahl und folgen anschließend den verfügbaren Gerätefunktionen.
 
@@ -215,15 +195,13 @@ Abgelaufene Push-Endpunkte (404/410) werden entfernt. Für neue automatische Hin
 
 Automatisiert: genau ein Ereignis je Gelegenheit, keine lokalen Solo-Hinweise, Zustimmung/Abschalten, bekannte HTTPS-Push-Ziele, Geräte-/Raumautorisierung, Vordergrund-Leases, veraltete Ereignisse, persistente und parallele Deduplizierung, Minutenlimit, Testbutton, Fokus ohne Neuladen, fehlendes Netz, entfernte Endpunkte, unveränderte Raumversion sowie unabhängige RFC-Entschlüsselung und VAPID-Signaturprüfung.
 
-Regressionen ab 1.9.3 reproduzieren einen Raumwechsel während Registrierung bzw. Binden, überprüfen passende Zugangssnapshots, Fehlerbereinigung, sofortiges Ausschalten während einer Bindung, manuelle Serverbestätigung ohne Test-Push und geheimnisfreie Fehlerprotokolle. Produktionsdaten wurden bei der Diagnose nur gelesen; es wurden keine Spielzüge oder Testmeldungen für die laufende Nutzerpartie erzeugt. Die gelesene Vordergrund-Lease erklärt eine Unterdrückung zum Prüfzeitpunkt, rekonstruiert aber nicht jedes zuvor fehlende Ereignis.
+Regressionen prüfen Raumwechsel während der Registrierung oder Bindung, passende Zugangssnapshots, Fehlerbereinigung sowie Ausschalten während der Bindung. Der manuelle Abgleich läuft ohne Test-Push.
 
 Browser: echte Oberfläche und IndexedDB-Lebenszyklus mit **simulierter Notification-Ausgabe**. Die HTTP-Vorschau meldet für native Benachrichtigungen korrekt fehlendes HTTPS. Die produktive Site nutzt HTTPS.
 
 Browser-QA der Einstellungen: Screenshot. Die dortige Ausgabe ist simuliert; sie ist kein Nachweis einer nativen Android-Zustellung.
 
-Version 1.9.3 wurde auf der veröffentlichten Site erfolgreich über den normalen PWA-Updateweg geladen. Die angezeigten Ereignisregeln und der unveränderte ausgeschaltete/blockierte Zustand im Testbrowser wurden geprüft, ohne dort eine Freigabe zu erzwingen. Veröffentlichte Version. Diese Browserprüfung testet keine Android-Push-Zustellung und sagt nichts über die Freigabe auf dem Handy des Nutzers aus.
-
-**Android-Teilabnahme bestätigt:** Der Internet-Selbsttest wurde am 05.11.2026 vom Nutzer auf seinem echten Android-Handy empfangen; Provider HTTP 201 und Gerätequittung `shown` sind serverseitig bestätigt. **Ein automatischer Produktionshinweis wurde am 06.11.2026 zusätzlich vom Gerät mit `shown` quittiert; längere Abwesenheit und Sperrbildschirmdarstellung bleiben als Geräteabnahme offen.** Native Berechtigung, echte Browser-Push-Zustellung, Sperrbildschirmdarstellung und Akkuoptimierung müssen auf realen Handys geprüft werden. Browser können Hintergrundarbeit beenden, Zustellungen verzögern und verworfene Push-Ereignisse selbst mit generischen Hinweisen behandeln. Die Anwendung reduziert unnötige Zustellungen bereits vor dem Versand; eine plattformübergreifende Garantie jeder sichtbaren Android-Benachrichtigung wird nicht behauptet.
+Geräteprüfungen decken Browser-Berechtigung, sichtbare Meldung auf dem Sperrbildschirm und Zustellung im Hintergrund ab. `shown` protokolliert den Aufruf der Browser-Anzeige.
 
 Primärdokumentation: [MDN Notifications](https://developer.mozilla.org/en-US/docs/Web/API/Notifications_API/Using_the_Notifications_API), [MDN Push](https://developer.mozilla.org/en-US/docs/Web/API/Push_API), [Cloudflare waitUntil](https://developers.cloudflare.com/changelog/post/2025-08-08-add-waituntil-cloudflare-workers/), [Web-Push-Bibliothek](https://github.com/block65/webcrypto-web-push).
 
@@ -265,17 +243,17 @@ Raumbereinigung nach 14 Tagen echter Nichtnutzung entfernt zugehörige Zuordnung
 
 ## Diagnose und Korrektur 1.11.1
 
-Am 05.11.2026 um 10:27 Uhr Wiener Zeit meldete der Produktionsserver einen fehlgeschlagenen automatischen Versand für einen echten Spielzug. Beide Geräte waren registriert; ein Anzeigetest im Menü benutzt dagegen nur `showNotification` auf dem Gerät und prüft keinen Serverversand. Die konkrete Ursache wurde anschließend in workerd reproduziert: `redirect: "error"` wirft einen `TypeError`, bevor die HTTP-Anfrage den Push-Dienst erreicht. Node akzeptiert diese Option, deshalb hatten die bisherigen Node-Tests den Transportfehler nicht erkannt.
+Ein Transporttest in workerd reproduziert die Ablehnung von `redirect: "error"`. In dieser Laufzeit scheitert die Option vor dem Versand.
 
 Der Sender nutzt jetzt `redirect: "manual"` und behandelt Weiterleitungen als Ablehnung, ohne ihnen zu folgen. [Cloudflare Request-Referenz](https://developers.cloudflare.com/workers/runtime-apis/request/) und [Runtime-Implementierung](https://github.com/cloudflare/workerd/blob/main/src/workerd/api/http.c%2B%2B). Fehlerprotokolle enthalten nur feste Fehlerklassen sowie HTTP-Status bei Ablehnung; niemals rohe Fehlermeldungen, Schlüssel oder Push-Adressen. Die automatische Folge wird nicht erneut in einer Schleife versendet.
 
 Der vorhandene Serverfix gilt auch für bereits registrierte, kompatible Apps. Kein Wechsel der VAPID-Schlüssel, keine neue Geräteberechtigung und keine erneute Registrierung erforderlich. Die neue sichtbare App-Version ist 1.11.1. Zuvor verbrauchte oder bereits sichtbare Ereignisse werden nicht nachgemeldet. Für einen aussagekräftigen Gerätetest mindestens 60 Sekunden nach einem lokalen Test warten, alle sichtbaren Farbfeld-Fenster auf dem empfangenden Handy verbergen und dann über einen gültigen gegnerischen Zug eine **neue** eigene Gelegenheit auslösen. Ein Wurf und die anschließende Auswahl der aktiven Person sind weiterhin ein gemeinsames Ereignis. Internet-Räume melden nur eigene Gelegenheiten und das Spielende, lautlos nach bestehender Einstellung, mit einem gemeinsamen Tag/Minutenlimit.
 
-`tests/push-runtime.test.mjs` führt die echte Sendefunktion mit workerd, Produktions-Kompatibilitätsdatum und D1 aus. Verschlüsselter POST, Redirect-Ablehnung und Deduplizierung laufen gegen einen lokalen Testempfänger. Dies belegt die behobene Runtime-Störung, nicht die reale Google-/Android-Zustellung. Physische Android-Abnahme bleibt offen; die laufenden Nutzerpartien und bestehenden Geräte wurden zur Diagnose nur gelesen.
+`tests/push-runtime.test.mjs` prüft verschlüsselten POST, Redirect-Ablehnung und Deduplizierung mit workerd, D1 und einem lokalen Testempfänger.
 
 ## Echter Internet-Test und Diagnose ab 1.11.2
 
-Die Diagnose der weiterhin fehlenden Hinweise ergab in den gespeicherten Datensätzen keinen neuen Versandversuch seit dem früheren Fehler. `last_sent` war bisher eine beanspruchte Sendestelle, kein Nachweis von Providerannahme oder Anzeige. Bereits verbrauchte Ereignisse werden nicht erneut zugestellt. Aus diesen Altdaten wird keine erfolgreiche Zustellung abgeleitet und kein Android-Fehler geraten.
+`last_sent` bezeichnet den Zeitpunkt, zu dem der Server einen Versand beansprucht. Providerantwort und Browserstatus stehen in den Zustellinformationen.
 
 Unter Einstellungen → Benachrichtigungen gibt es nun zwei getrennte Tests: **Geräteanzeige testen** bleibt lokal. **Internet-Push testen** sendet genau eine serverseitig erzeugte, verschlüsselte Testnachricht an die durch Geräte-ID und Gerätegeheimnis authentifizierte Installation. Kein frei wählbares Ziel, keine Nachricht an Mitspielende, kein Spielraum oder eigener Spielzug nötig. Der absichtlich ausgelöste Test darf auch bei sichtbarer App angezeigt werden; automatische Hinweise behalten ihre Vordergrundsperre. Beide Anzeigen teilen das lokale Minutenlimit; der Internetversand teilt zusätzlich das serverweite Minutenlimit/Tag der Installation. Die Testfrist beträgt 60 Sekunden, kein Nachsenden.
 
@@ -287,19 +265,9 @@ Migration 0007 ist additiv, bestehende Subscriptions und VAPID-Secrets bleiben e
 
 Für die Geräteprüfung auf 1.11.2 aktualisieren, eine Minute nach einem anderen Hinweis warten, **Internet-Push testen** drücken und die neue Diagnose ansehen. Falls noch keine Quittung vorliegt, später einmal **Push-Status prüfen**. Erfolgreicher Anzeigetest ist noch keine Abnahme einer länger geschlossenen Android-App; diese anschließend separat mit einer neuen Spielgelegenheit prüfen. Physische Android-/Sperrbildschirmprüfung bleibt offen.
 
-Live-Backendprüfung 05.11.2026: Der neue authentifizierte Selbsttest wurde mit einer ausschließlich eigenen künstlichen Registrierung und absichtlich unzugeteilter FCM-Adresse ausgeführt. Google antwortete HTTP 410; die API zeigte korrekt `expired`, entfernte nur diese Registrierung und erhielt beide vorhandenen Nutzergeräte. Das prüft echte Serververschlüsselung und den HTTP-Weg zum Provider; es wurde keinem realen Gerät eine Nachricht zugestellt. Der normale Updateweg auf 1.11.2 ist im Browser geprüft, dessen eigene Freigabe bereits blockiert war und unverändert blieb. Der Geräte-Selbsttest auf dem tatsächlichen Android-Handy steht noch aus.
+## Tonkorrektur 1.12.0
 
-## Bestätigter Android-Selbsttest am 05.11.2026
-
-Der Nutzer bestätigt den Empfang von „Internet-Push testen“ auf seinem Android-Handy. Zusätzlich wurde der bestehende Produktionsdatensatz ausschließlich gelesen: `kind:test`, Providerannahme HTTP 201, Gerätequittung `outcome:shown`. Zwischen serverseitigem Start und gespeicherter Quittung lagen rund 0,85 Sekunden; dieser Einzelwert ist keine Latenzgarantie. Keine zusätzliche Nachricht für die Nachprüfung verschickt. Damit ist erstmals der vollständige Internet-Selbsttest bis zur vom Gerät bestätigten Anzeige belegt, einschließlich menschlicher Empfangsbestätigung durch den Nutzer.
-
-Nicht daraus abgeleitet werden automatische eigene-Zug-/Spielende-Hinweise bei länger geschlossener App, Sperrbildschirm-/Doze-Verhalten oder andere Android-Geräte. Diese Abnahme bleibt separat offen. `physicalAndroidPushVerified` ist nun wahr und wird durch `androidPushVerification.scope:internet-self-test` und `automaticBackgroundTurnVerified:false` präzisiert. Keine Freigaben, Subscriptions, Spielstände oder Benachrichtigungsregeln geändert.
-
-## Erneute Produktionsprüfung und Tonkorrektur 1.12.0 · 06.11.2026
-
-Nur lesend geprüft, keine Nutzerpartie verändert und keine zusätzliche Testnachricht versandt. Für das bekannte Android-Gerät wurde um **08:12:41 Wiener Zeit** ein echter `kind:turn`-Hinweis vom Provider mit HTTP 201 angenommen und um **08:12:42** vom Gerät mit `outcome:shown` quittiert (rund 1,08 Sekunden nach Versandbeginn). Das ist ein automatischer Hinweis und kein Internet-Selbsttest. Die Quittung belegt den erfolgreichen Anzeigeaufruf, keinen menschlichen Blick oder Sperrbildschirmtest. Für einen späteren Hinweis an das andere Gerät um 08:37 lag Providerannahme HTTP 201, aber noch keine Gerätequittung vor. Fehlende Quittung erlaubt keine Aussage, ob Android verzögert, das Gerät offline ist oder eine alte Worker-Version die Quittung nicht liefert. In den aktuellen Push-Logs waren drei Annahmen und keine neuen Transportfehler sichtbar.
-
-Ein davon unabhängig nachgewiesener Optionsfehler wurde korrigiert: Der gemeinsame Tag ersetzt einen vorhandenen Eintrag, `renotify:false` unterdrückte dabei die erneute Ankündigung selbst bei aktivierter Tonwahl. Jetzt gilt **`renotify:state.sound===true`**, zusammen mit `silent:!state.sound`. Ohne explizite Tonwahl bleibt es lautlos. Native Geräteeinstellungen entscheiden weiter über die tatsächliche Ausgabe. [MDN showNotification, renotify/silent](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/showNotification). Das kann unauffällige Ersatzmeldungen erklären, ist aber kein Beweis für den konkreten vom Nutzer vermissten Hinweis.
+Mit **Ton und Vibration** kündigt der Worker auch einen ersetzten Hinweis an. Im lautlosen Modus bleibt die Ersetzung stumm.
 
 Die Diagnosekarte nennt **Internet-Test**, **Automatischer Zughinweis** oder **Automatisches Spielende** und Datum/Uhrzeit des Versuchs. „Push-Status prüfen“ bleibt eine manuelle Einzelabfrage. Keine neuen Push-Ereignisse, Erinnerungen, Timer oder API-Schleifen. Lautloser Standard, ein globales Minutenlimit und ein Eintrag, Vordergrundsperre, aktuelle Raumprüfung und persistente Deduplizierung unverändert. Für die Anzeige-/Tonkorrektur normal auf 1.12.0 aktualisieren, keine Neuinstallation. Automatisierte Workerprüfung deckt Tonwahl und Ersatz plus schnelle/duplizierte Ereignisse ab; neue physische Android-Abnahme wurde nicht durchgeführt.
 

@@ -1,10 +1,14 @@
 # Farbfeld
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
-## Farbfeld 1.34.2
+[**Official Farbfeld website**](https://farbfeld-andrew.endruuu.chatgpt.site/) · [Spiel starten](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Impressum](https://farbfeld-andrew.endruuu.chatgpt.site/impressum)
 
-Die öffentliche Website erklärt das Spiel, die Modi und Zusatzregeln mit Bildern aus der Spielanleitung. `/play` öffnet die App und `/play?anleitung` die Anleitung mit 27 Clips. [Website](https://farbfeld-andrew.endruuu.chatgpt.site/) · [Spiel starten](https://farbfeld-andrew.endruuu.chatgpt.site/play)
+## Farbfeld 1.34.6
+
+Die öffentliche Website erklärt das Spiel und seine Varianten. Sie zeigt das Classic-Brett, einen abspielbaren Beispielzug und vergrößerbare Spielansichten. `/play?anleitung` öffnet die Spielanleitung mit 27 Clips. Links zu Kapiteln öffnen die Anleitung einmal.
+
+Tippe im Spiel auf **Luftangriff**, um deine Freischaltungen und die der Mitspielenden zu sehen. Bei einem einsatzbereiten Angriff ist **Ziel wählen** auch bei eingeklappter Karte verfügbar. [Luftangriff und Zielwahl](docs/mines.md#karte-und-hilfe)
 
 - Spiele solo, gegen drei Computerstärken, an einem gemeinsamen Gerät, direkt per WLAN und QR-Code oder in Internet-Spielräumen.
 - Wähle Classic, Flusslauf, Mosaik oder Random. Je nach Spielmodus stehen Schatzsuche, Schiffsboni, Aufträge, Entdeckermodus, Farbmischung, versteckte Minen und Luftangriffe zur Wahl.
@@ -22,12 +26,12 @@ Im Menü Zusammen steht Internet – Spielraum zuerst, danach Offline – mehrer
 
 ## Direkt beitreten und ohne Gegenstelle verwerfen
 
-Beim Beitreten stehen Name und QR-Kopplung im Vordergrund. Kopplungscode mit Internet sowie WLAN-Hilfe sind aufklappbar. In einer Direktpartie bietet Beenden auch ohne Verbindung Auf diesem Gerät verwerfen; erst die zusätzliche Bestätigung löscht den Direktzugang lokal. Andere Handys behalten ihren Stand. Verbundenes gemeinsames Verlassen mit −10 Punkten bleibt getrennt. Nutzerbestätigt: zwei Handys per Hotspot ohne Internet gekoppelt und Direktpartie erstellt.
+Beim Beitreten stehen Name und QR-Kopplung im Vordergrund. Kopplungscode mit Internet sowie WLAN-Hilfe sind aufklappbar. In einer Direktpartie bietet Beenden auch ohne Verbindung Auf diesem Gerät verwerfen; erst die zusätzliche Bestätigung löscht den Direktzugang lokal. Andere Handys behalten ihren Stand. Verbundenes gemeinsames Verlassen mit −10 Punkten bleibt getrennt.
 
 
 ## Gemeinsamen Direktwurf sofort sehen
 
-Wartende Personen sehen alle sechs Würfel sofort nach dem bestätigten Wurf als kompakte Vorschau oberhalb der Punkte. Die würfelnde Person wählt weiterhin zuerst; danach erscheinen die normalen Auswahlaktionen. Die Wiederkopplung einer bestehenden Partie auf OnePlus Open/7T wurde vom Nutzer bestätigt. Nach WLAN-Verlust gelang einmal die direkte Fortsetzung, einmal war erneutes Koppeln nötig; Hotspot ohne Internet bleibt separat zu prüfen.
+Wartende Personen sehen alle sechs Würfel sofort nach dem bestätigten Wurf als kompakte Vorschau oberhalb der Punkte. Die würfelnde Person wählt weiterhin zuerst; danach erscheinen die normalen Auswahlaktionen.
 
 
 ## Schlanke Raumkarten
@@ -84,7 +88,7 @@ Drei geheime **Bonusfelder** vergeben je +2 an alle ersten Finder desselben Wurf
 
 An installable, offline-ready dice game PWA with solo play, computer opponents, local and online multiplayer, and push notifications.
 
-[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.34.2](public/version.json) · [Documentation](docs/README.md)
+[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.34.6](public/version.json) · [Documentation](docs/README.md)
 
 The game interface is in German. Farbfeld needs no user account. It is an independent implementation of the basic rules of *Noch mal!* by Inka and Markus Brand (Schmidt Spiele), using its own interface and assets; this repository is not an official publisher release.
 

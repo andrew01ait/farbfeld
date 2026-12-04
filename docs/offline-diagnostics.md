@@ -1,6 +1,6 @@
 # Offline-Testprotokoll für zwei Handys
 
-<!-- farbfeld-version: 1.34.2 -->
+<!-- farbfeld-version: 1.34.6 -->
 
 ## Animationsvorschau
 
@@ -21,24 +21,7 @@ Die Vorschau verwendet die Einstellungen für Design, Farbmuster und reduzierte 
 
 ## Variantenfreigabe 1.21.0
 
-Die neuen Flottenaktionen und Projektionen ändern weder opt-in Aufzeichnung noch Export-Allowlist. Nicht erlaubte Varianten-/Flottenpayloads werden nicht exportiert; keine Schiffspositionen, Farbpläne, Namen, Werte oder Credentials in Diagnose. Synthetische Direktprüfung und Browsernachweise getrennt von der bisherigen Nutzerabnahme auf OnePlus dokumentieren.
-
-
-## Hotspot-Rückmeldung 11. November 2026
-
-Zusätzlich zur bestätigten Wiederkopplung hat der Nutzer zwei offline befindliche Handys über einen direkten WLAN-Hotspot gekoppelt und eine Direktpartie erstellt, ohne Internet. Die genaue installierte Version wurde nicht genannt. Dies bestätigt Kopplung/Erstellen in diesem konkreten Aufbau; vollständige Partie, Hintergrundbetrieb und zuverlässige automatische Erholung nach jedem Netzabbruch sind getrennte Prüfschritte. Die neue lokale Verwerfen-Option und der Beitrittsdialog werden gesondert geprüft.
-
-
-## Nutzerrückmeldung 11. November 2026
-
-Auf OnePlus Open/7T konnte eine bestehende Partie erneut gekoppelt werden. WLAN-Abschalten wurde als Verbindungsverlust erkannt; einmal konnte die Partie unmittelbar fortgesetzt werden, einmal war Wiederkopplung nötig. Die genaue installierte Version und neue Diagnoseberichte wurden nicht angegeben. Dies bestätigt vorhandene Wiederaufnahme, keine Garantie automatischer Erholung bei jedem Abbruch. Hotspot ohne Internet bleibt offen. Zusätzlich gemeldet: wartende Person sah Würfel erst nach der ersten Auswahl; 1.19.2 korrigiert die Anzeige bereits vorhandener öffentlicher Würfeldaten. Physische Abnahme dieser Anzeige steht separat aus.
-
-
-## Ergebnis der ersten OnePlus-Prüfung
-
-Test 1 bestätigt gegenseitige QR-Kopplung und drei Runden auf Open/7T im selben WLAN. Test 2 bestätigt sichere Pause bei beiderseits Revision 12/Wurf 4, danach wiederholte ice-timeout-Fehler auf A trotz vorhandener lokaler Kandidaten. Die Berichte wurden vom Nutzer exportiert; keine privaten Rohdaten werden ins Repository übernommen. 1.17.4 protokolliert den begrenzten Adress-Fallback als candidate-fallback ohne Adressen/SDP. Das Testprotokoll liegt nun unter Einstellungen → Hilfe & Diagnose → Offline-Testprotokoll. Für den nächsten Wiederkopplungsversuch Test 3 auf beiden Handys verwenden; bestehende Berichte vorher sichern.
-
-Das lokale Testprotokoll hilft, Gerätevorbereitung, QR-Kopplung, tatsächlichen Verbindungsaufbau und Spielabgleich getrennt zu untersuchen. Es repariert eine Verbindung nicht selbst und ist kein Nachweis physischer Android-/Hotspot-Kompatibilität. Die bisherige **Offline-Verbindung prüfen → Prüfergebnis kopieren** bleibt als separater Einzelgerätetest erhalten.
+Die neuen Flottenaktionen und Projektionen ändern weder opt-in Aufzeichnung noch Export-Allowlist. Nicht erlaubte Varianten-/Flottenpayloads werden nicht exportiert; keine Schiffspositionen, Farbpläne, Namen, Werte oder Credentials in Diagnose. Dokumentiere, welche Prüfungen mit Beispieldaten, im Browser oder auf echten Geräten stattfanden.
 
 ## Kurzer Testlauf
 
