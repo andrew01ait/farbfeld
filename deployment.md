@@ -1,6 +1,8 @@
 # Development and deployment
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+Die Design-Reaktionen verwenden die Offline-Dateien `/game/paw.svg`, `/game/ducky.svg` und die Symbole aus `themes.js`. Die PWA hält die Motive zusammen mit dem Reaktionsrenderer vor.
 
 ## Public home and imprint
 

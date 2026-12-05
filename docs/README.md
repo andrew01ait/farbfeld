@@ -1,8 +1,10 @@
 # Farbfeld documentation
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
-## Aktueller Prüfbereich · Client 1.34.6
+## Aktueller Prüfbereich · Client 1.34.7
+
+[Design-Reaktionen](reactions.md#design-reaktionen) passend zum aktuellen Design nach bestätigten Zügen. [Browserprüfung](responsive-qa.md#design-reaktionen--1347)
 
 [Aufklappbare Luftangriff-Karte](responsive-qa.md#aufklappbare-luftangriff-karte--1346) mit Kurzstatus und erreichbarer Zielwahl in 70 Beispielansichten.
 

@@ -1,6 +1,10 @@
 # Farbfeld contributor instructions
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## Design-Reaktionen
+
+Zähle bestätigte eigene Züge in der sichtbaren Partie, bei denen Felder gesetzt wurden. Offline gilt die lokale Speicherung, im Internet die bestätigte Antwort und im Direktspiel die gespeicherte Aktion des Gastgebers oder die passende Quittung beim Gast. Nach 6–10 Zügen kann das aktuelle Designmotiv mit der vorhandenen Fluganimation erscheinen. Weitere Flüge brauchen mindestens drei Minuten und 8–12 zusätzliche Züge. Bei reduzierter Bewegung steht das Motiv still. Die Dekoration verwendet ausschließlich den lokalen Reaktionsrenderer und bereits gespeicherte Motive.
 
 ## Website und aufklappbare Luftangriff-Karte
 

@@ -16,13 +16,13 @@ export class DirectSession{
   get pending(){return this.manager?.pending||null;}
   note(type,facts={}){try{this.diagnostics?.record(type,{...directSessionFacts(this),...facts});}catch{}}
   recordState(force=false){if(!this.diagnostics)return;const facts=directSessionFacts(this),key=JSON.stringify(facts);if(force||key!==this.lastDiagnosticState){this.lastDiagnosticState=key;this.note('session',facts);}}
-  emit(){this.recordState();this.onChange(this);}
+  emit(ownMove=false){this.recordState();this.onChange(this,ownMove);}
   useRecord(record){
-    this.manager=new DirectGame(record,{save:this.save,onChange:()=>{
+    this.manager=new DirectGame(record,{save:this.save,onChange:ownMove=>{
       if(this.manager?.storageFailed)for(const peer of this.peers.values())if(peer.connection.opened)peer.connection.close();
       const paired=this.pid===0?this.manager?.connected(this.pairPid):this.manager?.transportReady&&this.online.includes(this.pid);
       if(this.pairingInProgress&&paired){this.note('pairing',{stage:'pair-complete'});this.pairingInProgress=false;this.pairingComplete=true;this.pairing=null;this.stopSignal(true);}
-      this.refreshStatus();this.emit();
+      this.refreshStatus();this.emit(ownMove);
     },onError:this.onError,onReaction:this.onReaction});
     this.note('pairing',{stage:'restored'});this.save(this.manager.record);
   }

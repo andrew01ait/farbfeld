@@ -73,7 +73,7 @@ const bellIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const logo=()=>'<img class="brand-icon" src="/icon.svg" alt="" aria-hidden="true" width="36" height="36">';
 function persist(key,data){if(diagnosticApp)return true;try{localStorage.setItem(key,JSON.stringify(data));return true;}catch{saveFailed=true;toast('Der Gerätespeicher ist voll. Bitte exportiere deinen Spielstand.');return false;}}
-function saveLocal(){persist(KEY,local);}
+function saveLocal(){return persist(KEY,local);}
 function toast(msg){clearTimeout(toastTimer);$('#toast').textContent=msg;$('#toast').classList.add('visible');toastTimer=setTimeout(()=>$('#toast').classList.remove('visible'),4000);}
 function vibrate(){if(prefs.haptics&&navigator.vibrate)navigator.vibrate(12);}
 function resetSelection(){selectionNotice=null;selection=[];choice={ci:null,ni:null,color:null,count:null,ability:null,delta:1,extraCell:null};}
@@ -1198,7 +1198,27 @@ async function pollRoom(){
  }finally{polling=false;roomPoller.refresh();}
 }
 
-async function submitMove(pass=false){const g=currentGame();if(!g)return;const pid=myPid(g);if(busy||!writable(g,pid))return;const move=pass?{pass:true}:{...choice,cells:selection};if(screen==='direct'){directAction('move',{move});return;}if(screen==='room'){await roomAction('move',{move});return;}try{const next=stampFinishedGame(applyMove(g,pid,move));local=next;resetSelection();inspectPid=null;recordResult(local);if(local.status==='playing'){viewPid=local.mode==='computer'?HUMAN:nextLocalPlayer(local);handover=local.mode==='local';}saveLocal();vibrate();render(true);}catch(e){toast(e.message);}}
+function showThemeReaction(){
+ if(!diagnosticApp&&currentGame()?.status==='playing')reactionOverlay.confirmMove(prefs.theme);
+}
+async function submitMove(pass=false){
+ const g=currentGame();if(!g)return;
+ const pid=myPid(g);if(busy||!writable(g,pid))return;
+ const move=pass?{pass:true}:{...choice,cells:selection};
+ if(screen==='direct'){directAction('move',{move});return;}
+ if(screen==='room'){
+  const context=resultContext(),saved=await roomAction('move',{move});
+  if(saved&&!pass&&screen==='room'&&resultContext()===context&&currentGame()?.gameId===g.gameId)showThemeReaction();
+  return;
+ }
+ try{
+  local=stampFinishedGame(applyMove(g,pid,move));
+  resetSelection();inspectPid=null;recordResult(local);
+  if(local.status==='playing'){viewPid=local.mode==='computer'?HUMAN:nextLocalPlayer(local);handover=local.mode==='local';}
+  const saved=saveLocal();vibrate();render(true);
+  if(saved&&!pass)showThemeReaction();
+ }catch(e){toast(e.message);}
+}
 function appRecovery(){openModal('Zur aktuellen App wechseln.',`<p>Die alte Adresse mit „rubybread8193“ leitet jetzt zu „endruuu“ weiter. Android kann eine dort installierte alte PWA nicht über diese Weiterleitung aktualisieren.</p><div class="rule"><span class="rule-number">1</span><div><h3>Alte App sichern.</h3><p>Die alte App ohne Internet öffnen. Unter Einstellungen → Lokale Spielstände exportieren die Sicherung herunterladen. Sie enthält Solo, Computer, Ein-Handy-Partien, Ergebnisliste und Design.</p></div></div><div class="rule"><span class="rule-number">2</span><div><h3>Aktuelle Adresse in Chrome öffnen.</h3><p>Mit Internet die aktuelle Adresse öffnen und „Offline bereit“ abwarten. Dann im Chrome-Menü ⋮ „App installieren“ wählen.</p></div></div><div class="rule"><span class="rule-number">3</span><div><h3>Sicherung übernehmen.</h3><p>In der neuen App unten „Spielstände importieren“ wählen. Die alte Installation erst nach erfolgreicher Übernahme entfernen.</p></div></div><a class="primary recovery-link" href="https://farbfeld-andrew.endruuu.chatgpt.site/play" target="_blank" rel="noopener">Aktuelle Adresse öffnen ↗</a><button class="outline-btn" data-action="import">Spielstände importieren</button><input type="file" id="import-file" accept=".json,application/json" hidden><div class="info-box">Alte Direktpartien und Raumzugänge sind nicht im lokalen Export enthalten. Sie lassen sich über diese Datei nicht auf eine andere Webadresse übertragen. Die alte App behält ihre gespeicherten Daten; ein automatischer Zugriff von der neuen Adresse ist nicht möglich.</div>`,'recovery');}
 function installationModal(){
   const info=pwaInfo,status=info.status==='ready'?'Offline bereit ✓':info.status==='checking'?'Offline wird vorbereitet …':info.status==='update'?'Neue Version verfügbar':'Offline noch nicht bereit';
@@ -1234,7 +1254,7 @@ function recordDirectResults(){
  if(snapshot?.lastResult)recordResult(snapshot.lastResult,null,snapshot.roomName);
  if(snapshot?.game)recordResult(snapshot.game,null,snapshot.roomName);
 }
-const direct=new DirectSession({diagnostics:directDiagnostics,saved:read(DIRECT_KEY,null),version:APP_VERSION,save:record=>{if(!persist(DIRECT_KEY,record))throw Error('Speichern fehlgeschlagen.');},onError:toast,onReaction:event=>reactionOverlay.receive(event),onChange:()=>{
+const direct=new DirectSession({diagnostics:directDiagnostics,saved:read(DIRECT_KEY,null),version:APP_VERSION,save:record=>{if(!persist(DIRECT_KEY,record))throw Error('Speichern fehlgeschlagen.');},onError:toast,onReaction:event=>reactionOverlay.receive(event),onChange:(_,ownMove)=>{
   const revision=ownTurnKey(direct.snapshot?.game,direct.pid);
   if(revision!==directRevision){directRevision=revision;if(screen==='direct'){resetSelection();inspectPid=null;}}
   const preparation=preparationStep(direct.snapshot?.game,direct.pid);
@@ -1242,6 +1262,7 @@ const direct=new DirectSession({diagnostics:directDiagnostics,saved:read(DIRECT_
   recordDirectResults();
   if(screen==='direct'||screen==='home')render();
   directUi?.sync();
+  if(ownMove&&screen==='direct')showThemeReaction();
 }});
 if(local?.status==='finished')recordResult(local);
 recordDirectResults();

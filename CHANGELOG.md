@@ -1,6 +1,10 @@
 # Änderungsprotokoll
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## 1.34.7 – 2026-12-05
+
+- Nach mehreren bestätigten eigenen Zügen kann eine Pfote, Ente oder ein anderes Motiv des gewählten Designs durchs Bild fliegen. Weitere Flüge brauchen mindestens drei Minuten Pause. Bei reduzierter Bewegung steht das Motiv still.
 
 ## 1.34.6 – 2026-12-01
 

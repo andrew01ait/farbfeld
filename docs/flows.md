@@ -1,6 +1,6 @@
 # Abläufe
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
 ## Website, Spiel und Impressum öffnen
 
@@ -11,6 +11,10 @@ Die öffentliche Startseite erklärt Spielablauf und Varianten. **Jetzt spielen*
 Das **Fragezeichen** oder `/play?anleitung` öffnet die Spielanleitung. Wähle ein Thema und gehe mit **Weiter** durch die Beispiele. Die nummerierten Schritte öffnen dieselben Clips direkt. Unter dem Clip erklären **So zählen die Punkte** und **Regeln im Überblick** Wertung und Voraussetzungen. **Grundregeln im Detail** öffnet die ausführlichen Spielregeln.
 
 Ein Link zu einem Kapitel öffnet es einmal. Beim Neuladen oder Aktualisieren bleibt die Anleitung geschlossen. Du kannst sie über das Fragezeichen oder denselben Link wieder öffnen.
+
+## Designmotiv im Spiel sehen
+
+Wähle unter **Einstellungen → Dein Design** zum Beispiel **Hunde** oder **Quietschenten**. Bestätige im Spiel deine gesetzten Felder. Nach mehreren eigenen Zügen kann das gewählte Motiv kurz durchs Bild fliegen. [Design-Reaktionen](reactions.md#design-reaktionen)
 
 ## Luftangriff freischalten
 

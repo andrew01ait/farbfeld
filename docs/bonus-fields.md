@@ -1,6 +1,6 @@
 # Schatzsuche
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
 ## Schatzhinweise in allen Mehrspielerarten · 1.25.0
 
