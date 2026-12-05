@@ -1,6 +1,14 @@
 # Emoji-Reaktionen
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## Design-Reaktionen
+
+In einer Partie kann nach 6–10 bestätigten eigenen Zügen ein Motiv des aktuellen Designs vorbeifliegen. Zwischen weiteren Flügen liegen mindestens drei Minuten und 8–12 Züge. Gezählt werden sichtbare bestätigte Züge mit gesetzten Feldern. Bei einem offenen Dialog oder einem bereits sichtbaren Emoji-Flug wartet das Motiv auf einen später bestätigten Zug.
+
+**Hunde** zeigt die Pfote, **Quietschenten** die Ente. Halloween, Weihnachten, Geburtstag und Standard verwenden das Symbol aus der Designauswahl. Das Motiv erscheint auf dem eigenen Gerät. Bei reduzierter Bewegung steht es kurz still.
+
+Die Debug-Beispielszene **Emoji-Reaktion** erfasst die gerenderte Reaktion und ihren Eintritt in den sichtbaren Ausschnitt in der Zeitleiste.
 
 Die Debug-Beispielszene **Emoji-Reaktion** erfasst die gerenderte Reaktion und ihren Eintritt in den sichtbaren Ausschnitt in der Zeitleiste.
 

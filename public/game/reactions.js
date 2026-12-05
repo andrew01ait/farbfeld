@@ -1,3 +1,5 @@
+import {themeFor} from './themes.js';
+
 export const REACTION_FEATURE='reactions-v1';
 // Additive capability: old clients keep their original three reactions.
 export const REACTION_EXTRA_FEATURE='reactions-extra-v1';
@@ -14,6 +16,7 @@ export const REACTION_SEEN_KEY='farbfeld.reactions.seen.v1';
 export const REACTION_MOTIONS=Object.freeze(['fly','bounce','loop']);
 export const REACTION_DURATION=3400;
 export const REACTION_HOLD_MAX=2500;
+const THEME_REACTION_PAUSE=3*60*1000;
 export const reactionScale=ms=>Math.round((1+1.5*Math.min(REACTION_HOLD_MAX,Math.max(0,Number.isFinite(ms)?ms:0))/REACTION_HOLD_MAX)*100)/100;
 export function reactionEffect(input={}){
  const scale=input.scale??1,motion=input.motion??'fly';
@@ -116,20 +119,39 @@ export class RoomReactionInbox{
  }
 }
 export class ReactionOverlay{
- constructor({document=globalThis.document,reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,storage,now=Date.now,setTimer=(fn,delay)=>globalThis.setTimeout(fn,delay)}={}){
+ constructor({document=globalThis.document,reducedMotion=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,storage,now=Date.now,random=Math.random,setTimer=(fn,delay)=>globalThis.setTimeout(fn,delay)}={}){
   this.document=document;this.reducedMotion=reducedMotion;this.scope='';this.seen=new Set();this.flights=[];this.roomPending=new Map();this.inbox=new RoomReactionInbox({storage,now});this.setTimer=setTimer;
+  this.now=now;this.random=random;this.themeMoves=6+Math.floor(random()*5);this.nextThemeAt=-Infinity;
   document?.addEventListener('visibilitychange',()=>{if(document.hidden){this.flights.forEach(flight=>flight.remove());this.flights=[];}else this.drainRoom();});
  }
  receive(event,seenKey=event?.id){
   const item=reactionFor(event?.emoji);if(!item||typeof event.id!=='string'||this.seen.has(seenKey))return false;
   this.seen.add(seenKey);if(this.seen.size>256)this.seen.delete(this.seen.values().next().value);
   let effect;try{effect=reactionEffect(event);}catch{effect={scale:1,motion:'fly'};}
+  this.launch({symbol:item.symbol,name:String(event.name||'Mitspieler').slice(0,24)},effect,this.document.querySelector?.('dialog[open]')||this.document.body);
+  return true;
+ }
+ confirmMove(themeId){
+  if(this.document.hidden||this.document.querySelector?.('dialog[open]'))return false;
+  this.themeMoves=Math.max(0,this.themeMoves-1);
+  const now=this.now();
+  if(this.themeMoves||now<this.nextThemeAt||this.flights.length)return false;
+  const {symbol,asset}=themeFor(themeId);
+  this.launch({symbol,asset},{motion:'fly',scale:.85});
+  this.themeMoves=8+Math.floor(this.random()*5);this.nextThemeAt=now+THEME_REACTION_PAUSE;
+  return true;
+ }
+ launch({symbol,asset,name},effect,container=this.document.body){
   const flight=this.document.createElement('div');flight.className='reaction-flight motion-'+effect.motion+(this.reducedMotion()?' reduced-motion':'');flight.setAttribute('aria-hidden','true');
   flight.style?.setProperty('--reaction-scale',String(effect.scale));
   flight.style?.setProperty('--reaction-lane',String(this.flights.length%3));
-  const symbol=this.document.createElement('span');symbol.textContent=item.symbol;const label=this.document.createElement('small');label.textContent=String(event.name||'Mitspieler').slice(0,24);flight.append(symbol,label);
-  while(this.flights.length>=3)this.flights.shift().remove();this.flights.push(flight);(this.document.querySelector?.('dialog[open]')||this.document.body).append(flight);
-  this.setTimer(()=>{flight.remove();this.flights=this.flights.filter(item=>item!==flight);this.drainRoom();},REACTION_DURATION);return true;
+  const motif=this.document.createElement('span');
+  if(asset){const image=this.document.createElement('img');image.src=asset;image.alt='';motif.append(image);}
+  else motif.textContent=symbol;
+  flight.append(motif);
+  if(name){const label=this.document.createElement('small');label.textContent=name;flight.append(label);}
+  while(this.flights.length>=3)this.flights.shift().remove();this.flights.push(flight);container.append(flight);
+  this.setTimer(()=>{flight.remove();this.flights=this.flights.filter(item=>item!==flight);this.drainRoom();},REACTION_DURATION);
  }
  receiveRoom(events,scope){
   if(this.scope!==scope){this.scope=scope;this.roomPending.clear();}

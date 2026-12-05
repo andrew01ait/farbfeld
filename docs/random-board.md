@@ -1,6 +1,6 @@
 # Random-Spielbrett
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
 ## Gruppen bei späterem Mischen 1.21.1
 

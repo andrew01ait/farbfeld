@@ -307,6 +307,7 @@ dialog[data-panel=scores]{max-width:100%}.recovery-link{text-decoration:none;mar
 .reaction-launch{color:var(--ink);font-weight:700}
 .reaction-flight{--reaction-box:min(calc(90px * var(--reaction-scale,1)),46vw);position:fixed;left:0;top:calc(24vh + var(--reaction-lane,0)*14vh);z-index:2147483647;display:flex;flex-direction:column;align-items:center;pointer-events:none;width:var(--reaction-box);animation:emoji-flight 3.2s ease-in-out forwards;filter:drop-shadow(0 3px 2px #10251f25)}
 .reaction-flight>span{font-size:clamp(48px,calc(64px * var(--reaction-scale,1)),min(42vw,42vh));line-height:1.2}
+.reaction-flight>span img{display:block;width:1em;height:1em;object-fit:contain}
 .reaction-flight>small{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 8px;border-radius:20px;background:#fffffff0;color:#16372e;font-size:11px;font-weight:700}
 .reaction-flight.motion-bounce{animation-name:emoji-bounce}.reaction-flight.motion-loop{animation-name:emoji-loop}
 .reaction-flight.reduced-motion{animation:none;left:calc(50vw - var(--reaction-box)/2);top:35vh}

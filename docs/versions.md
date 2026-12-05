@@ -1,6 +1,10 @@
 # Versionen und Kompatibilität
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## 1.34.7 · Design-Reaktionen
+
+Bestätigte eigene Züge können gelegentlich das gewählte Designmotiv auslösen. Pfote, Quietschente und die anderen Designs verwenden die vorhandene Emoji-Fluganimation. Spielstand und Direktprotokoll verwenden ihre bisherigen Formate. [Design-Reaktionen](reactions.md#design-reaktionen)
 
 ## 1.34.6 · Aufklappbare Luftangriff-Karte
 
