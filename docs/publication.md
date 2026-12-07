@@ -1,6 +1,10 @@
 # Public source snapshot
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## Public source 1.34.7
+
+The occasional theme reactions use existing motifs and the regular emoji animation. Verification covers confirmed solo and direct turns, the three-minute interval and all six designs at 14 browser sizes. Configuration and test fixtures use public examples.
 
 ## Public source 1.34.6 · 4 December 2026
 

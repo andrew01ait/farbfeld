@@ -1,6 +1,8 @@
 # Benachrichtigungen
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+Design-Reaktionen wie Pfote oder Ente erscheinen als Dekoration auf dem Gerät der handelnden Person. Push-Hinweise richten sich nach den dafür vorgesehenen Spielereignissen. [Design-Reaktionen](reactions.md#design-reaktionen)
 
 ## Hinweise in der Beispielpartie
 

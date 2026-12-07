@@ -3,14 +3,52 @@ import assert from 'node:assert/strict';
 import {VersionTapCounter,REACTIONS,REACTION_FEATURE,REACTION_EXTRA_FEATURE,REACTION_INTERVAL,REACTION_TTL,REACTION_SEEN_KEY,validateReaction,ReactionOverlay} from '../public/game/reactions.js';
 import {DirectGame,hostRecord,guestRecord} from '../public/game/direct-game.js';
 import {BOARD_FEATURE} from '../public/game/boards.js';
-function overlayHarness({storage=null}={}){
+import {findMove} from '../public/game/engine.js';
+function overlayHarness({storage=null,random=()=>0,reducedMotion=()=>false}={}){
  const listeners={},body={children:[],append(node){this.children.push(node);node.parent=this;}};
- const document={hidden:false,body,addEventListener(type,fn){listeners[type]=fn;},querySelector(){return null;},createElement(){return {children:[],style:{setProperty(){}},setAttribute(){},append(...nodes){this.children.push(...nodes);},remove(){if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this);}};}};
+ const document={hidden:false,body,addEventListener(type,fn){listeners[type]=fn;},querySelector(){return this.dialog??null;},createElement(){return {children:[],style:{setProperty(){}},setAttribute(name,value){this[name]=value;},append(...nodes){this.children.push(...nodes);},remove(){if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this);}};}};
  const timers=[];let now=1800000000000;
- const overlay=new ReactionOverlay({document,storage,reducedMotion:()=>false,now:()=>now,setTimer:fn=>timers.push(fn)});
+ const overlay=new ReactionOverlay({document,storage,random,reducedMotion,now:()=>now,setTimer:fn=>timers.push(fn)});
  return {overlay,document,body,timers,listeners,get now(){return now;},advance(ms){now+=ms;}};
 }
 function memoryStorage(){const values=new Map();return {getItem:key=>values.get(key)||null,setItem:(key,value)=>values.set(key,value),values};}
+test('Designreaktionen nutzen das aktuelle Motiv und brauchen Spielzüge sowie drei Minuten Pause',()=>{
+ const h=overlayHarness();
+ for(let i=0;i<5;i++)assert.equal(h.overlay.confirmMove('ducks'),false);
+ assert.equal(h.overlay.confirmMove('dogs'),true);
+ const [paw]=h.body.children;
+ assert.equal(paw.children.length,1);
+ assert.equal(paw.children[0].children[0].src,'/game/paw.svg');
+ assert.equal(paw['aria-hidden'],'true');
+ h.timers.shift()();
+ h.advance(179999);
+ for(let i=0;i<8;i++)assert.equal(h.overlay.confirmMove('ducks'),false);
+ h.advance(1);
+ assert.equal(h.overlay.confirmMove('ducks'),true);
+ assert.equal(h.body.children[0].children[0].children[0].src,'/game/ducky.svg');
+ h.timers.shift()();
+ h.advance(180000);
+ for(let i=0;i<7;i++)assert.equal(h.overlay.confirmMove('birthday'),false);
+ assert.equal(h.overlay.confirmMove('birthday'),true);
+ assert.equal(h.body.children[0].children[0].textContent,'🎈');
+});
+test('Designreaktionen warten auf die sichtbare Partie und halten die Einstellung für reduzierte Bewegung ein',()=>{
+ const h=overlayHarness({random:()=>.99,reducedMotion:()=>true});
+ h.document.hidden=true;
+ for(let i=0;i<10;i++)assert.equal(h.overlay.confirmMove('halloween'),false);
+ h.document.hidden=false;
+ h.document.dialog={};
+ assert.equal(h.overlay.confirmMove('halloween'),false);
+ h.document.dialog=null;
+ for(let i=0;i<9;i++)assert.equal(h.overlay.confirmMove('halloween'),false);
+ assert.equal(h.overlay.receive({id:'manual',emoji:'laugh',name:'Alex'}),true);
+ assert.equal(h.overlay.confirmMove('halloween'),false);
+ h.timers.shift()();
+ assert.equal(h.overlay.confirmMove('halloween'),true);
+ assert.match(h.body.children[0].className,/reduced-motion/);
+ assert.equal(h.body.children[0].children[0].textContent,'🎃');
+ assert.throws(()=>validateReaction({emoji:'dogs',to:'all'},[{},{}],0));
+});
 test('Erster Raumabruf zeigt eine verpasste Reaktion statt sie ungesehen zu verwerfen',()=>{
  const h=overlayHarness(),event={id:'room-reaction-001',senderId:'host',emoji:'kiss',name:'Robin',at:h.now};
  h.overlay.receiveRoom([event],'room:game:guest');assert.equal(h.body.children.length,1);
@@ -66,14 +104,35 @@ test('Easter Egg öffnet exakt nach zehn aufeinanderfolgenden Versionstaps; Unte
  assert.deepEqual(REACTIONS.map(item=>item.symbol),['😘','💩','😂','👍','😲']);
  assert.throws(()=>validateReaction({emoji:'unknown',to:'all'},[{},{}],0));assert.throws(()=>validateReaction({emoji:'kiss',to:0},[{},{}],0));
 });
-function pair(){
- const events=[[],[]],errors=[],queue=[];let now=1000;
+function pair({rng}={}){
+ const events=[[],[]],errors=[],queue=[],confirmed=[0,0];let now=1000;
  const record=hostRecord('Robin'),offer={sessionId:record.snapshot.sessionId,secret:record.secret,hostName:'Robin'};
- const host=new DirectGame(record,{now:()=>now,onReaction:e=>events[0].push(e),onError:e=>errors.push(e)}),guest=new DirectGame(guestRecord(offer,'Bea'),{onReaction:e=>events[1].push(e),onError:e=>errors.push(e)});
+ const host=new DirectGame(record,{rng,now:()=>now,onReaction:e=>events[0].push(e),onError:e=>errors.push(e),onChange:own=>{if(own)confirmed[0]++;}}),guest=new DirectGame(guestRecord(offer,'Bea'),{onReaction:e=>events[1].push(e),onError:e=>errors.push(e),onChange:own=>{if(own)confirmed[1]++;}});
  const flush=()=>{while(queue.length){const [client,message]=queue.shift();client.receive(message);}};
  host.attach(message=>queue.push([guest,message]));guest.attach(message=>queue.push([host,message]));flush();
- return {host,guest,events,errors,flush,advance(){now+=REACTION_INTERVAL+1;}};
+ return {host,guest,events,errors,confirmed,flush,advance(){now+=REACTION_INTERVAL+1;}};
 }
+test('Im Direktspiel zählt der akzeptierte eigene Zug erst beim Speichern oder bei der Quittung',()=>{
+ const p=pair({rng:()=>0});
+ p.host.act('start');p.flush();
+ p.host.act('roll');p.flush();
+ const hostMove=findMove(p.host.snapshot.game,0);
+ assert(hostMove&&!hostMove.pass);
+ p.host.act('move',{move:hostMove});p.flush();
+ assert.deepEqual(p.confirmed,[1,0]);
+ p.guest.act('move',{move:{}});p.flush();
+ assert(p.errors.length>0);
+ assert.deepEqual(p.confirmed,[1,0]);
+ const guestMove=findMove(p.guest.snapshot.game,1);
+ assert(guestMove&&!guestMove.pass);
+ p.guest.act('move',{move:guestMove});
+ assert.deepEqual(p.confirmed,[1,0]);
+ p.flush();
+ assert.deepEqual(p.confirmed,[1,1]);
+ p.guest.act('roll');p.flush();
+ p.guest.act('move',{move:{pass:true}});p.flush();
+ assert.deepEqual(p.confirmed,[1,1]);
+});
 test('Direkte Reaktionen erreichen den Gegner genau einmal und ändern weder Zugversion noch gespeicherten Spielstand',()=>{
  const p=pair();p.host.act('start');p.flush();const before=structuredClone(p.host.record),version=p.host.snapshot.version;
  p.host.sendReaction('kiss');p.flush();assert.equal(p.events[1].length,1);assert.equal(p.events[0].length,0);assert.equal(p.events[1][0].name,'Robin');

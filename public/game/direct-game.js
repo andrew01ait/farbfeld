@@ -103,7 +103,7 @@ export class DirectGame {
     if(!this.persist(next))throw Error('Der Name der Direktpartie konnte nicht gespeichert werden.');
     this.emit();this.broadcast();return true;
   }
-  emit(){this.onChange();}
+  emit(ownMove=false){this.onChange(ownMove);}
   transmit(message,actor=1){
     const link=this.pid===0?this.links.get(actor):null,send=this.pid===0?link?.send:this.send;
     if((this.pid===0?!link?.connected:!this.transportReady)||!send)return false;
@@ -212,12 +212,13 @@ export class DirectGame {
       next.snapshot.roomName=this.snapshot.roomName;next.snapshot.roomNameRevision=this.snapshot.roomNameRevision;
     }
     const acknowledged=next.pending?.actionId===m.payload.ack;
+    const confirmedMove=acknowledged&&!m.payload.error&&next.pending?.payload.action==='move'?next.pending.payload.move:null;
     if(acknowledged)next.pending=null;
     if(!this.persist(next))return;
     this.remoteOnline=Array.isArray(m.payload.online)?m.payload.online.filter(pid=>Number.isInteger(pid)&&pid>=0&&pid<this.snapshot.members.length):[0,this.pid];
     this.ready=m.payload.ready!==false;if(acknowledged)this.sentPending=false;
     if(m.payload.error)this.onError(m.payload.error);
-    this.emit();
+    this.emit(Boolean(confirmedMove&&!confirmedMove.pass));
     if(this.pending&&!this.sentPending){this.sentPending=true;this.transmit(this.pending);}
   }
   showReaction(id,from,emoji,effect={scale:1,motion:'fly'}){
@@ -330,7 +331,7 @@ export class DirectGame {
       if(this.snapshot.game?.status==='playing'&&s.game?.status==='finished')s.game=stampFinishedGame(s.game,this.now());
       s.version++;next.seen.push({id:message.actionId,actor,version:s.version});next.seen=next.seen.slice(-2048);
       if(!this.persist(next))return;
-      this.refresh();this.emit();this.broadcast(message.actionId,actor);
+      this.refresh();this.emit(local&&action==='move'&&!move.pass);this.broadcast(message.actionId,actor);
     }catch(error){
       if(local)throw error;
       this.transmit(this.state(message.actionId,error.message,actor),actor);

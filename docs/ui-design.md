@@ -1,6 +1,6 @@
 # Gemeinsame Gestaltung der Spielhinweise
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
 ## Spielanleitung
 

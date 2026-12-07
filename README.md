@@ -1,10 +1,12 @@
 # Farbfeld
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
 
 [**Official Farbfeld website**](https://farbfeld-andrew.endruuu.chatgpt.site/) · [Spiel starten](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Impressum](https://farbfeld-andrew.endruuu.chatgpt.site/impressum)
 
-## Farbfeld 1.34.6
+**Design-Reaktionen:** Nach bestätigten Zügen fliegen gelegentlich eine Pfote, Ente oder ein anderes Motiv deines Designs übers Spielfeld. [Design-Reaktionen](docs/reactions.md#design-reaktionen)
+
+## Farbfeld 1.34.7
 
 Die öffentliche Website erklärt das Spiel und seine Varianten. Sie zeigt das Classic-Brett, einen abspielbaren Beispielzug und vergrößerbare Spielansichten. `/play?anleitung` öffnet die Spielanleitung mit 27 Clips. Links zu Kapiteln öffnen die Anleitung einmal.
 
@@ -88,7 +90,7 @@ Drei geheime **Bonusfelder** vergeben je +2 an alle ersten Finder desselben Wurf
 
 An installable, offline-ready dice game PWA with solo play, computer opponents, local and online multiplayer, and push notifications.
 
-[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.34.6](public/version.json) · [Documentation](docs/README.md)
+[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.34.7](public/version.json) · [Documentation](docs/README.md)
 
 The game interface is in German. Farbfeld needs no user account. It is an independent implementation of the basic rules of *Noch mal!* by Inka and Markus Brand (Schmidt Spiele), using its own interface and assets; this repository is not an official publisher release.
 

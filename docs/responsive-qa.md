@@ -1,6 +1,12 @@
 # Responsive QA
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## Design-Reaktionen · 1.34.7
+
+In Chromium wurden sechs Motive in 14 Bildschirmgrößen mit und ohne reduzierte Bewegung gerendert. Alle 168 Ansichten hielten das Motiv im sichtbaren Bereich. Die Dekoration fing keine Eingaben ab. Bei reduzierter Bewegung stand das Motiv still.
+
+Im Solo-Spielcontroller blieb **Passen** ohne Reaktion. Mit der ersten möglichen Grenze von sechs bestätigten Zügen erschien die Pfote. Der Test verwendete eine Beispielpartie mit festgelegten Würfeln. Die Regressionen prüfen die drei Minuten Pause, das Motiv beim Wechsel des Designs und den bestätigten eigenen Zug im Direktspiel.
 
 ## Aufklappbare Luftangriff-Karte · 1.34.6
 

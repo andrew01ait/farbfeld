@@ -1,6 +1,10 @@
 # Architektur
 
-<!-- farbfeld-version: 1.34.6 -->
+<!-- farbfeld-version: 1.34.7 -->
+
+## Design-Reaktionen
+
+`ReactionOverlay` wählt das Motiv über die aktuelle Geräte-Einstellung in `themes.js`. Die Spielansicht ruft es auf, nachdem der eigene Zug mit Feldern gespeichert oder bestätigt wurde. Im Direktspiel meldet die vorhandene Zustandsänderung die Bestätigung über einen lokalen Callback. Zugzähler und Pause gehören zur geöffneten App-Sitzung. Online-Reaktionen verwenden weiterhin ihre vorhandenen Nachrichten und Anzeigecursor.
 
 ## Öffentliche Website
 
