@@ -1,6 +1,6 @@
 # Eine Partie freiwillig verlassen
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Verlassen kombinierter Varianten 1.21.0
 

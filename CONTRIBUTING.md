@@ -1,6 +1,6 @@
 # Contributing to Farbfeld
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Join/discard checks
 

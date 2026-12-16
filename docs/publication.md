@@ -1,6 +1,6 @@
 # Public source snapshot
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Public source 1.34.7
 

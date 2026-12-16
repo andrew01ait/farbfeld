@@ -92,3 +92,25 @@ export const notificationDispatches = sqliteTable("notification_dispatches", {
   index("notification_dispatches_due").on(table.state,table.nextAttemptAt,table.leaseUntil),
   index("notification_dispatches_device").on(table.deviceId,table.createdAt),
 ]);
+
+// Same-seat device access: pair credentials are hashed and kept outside room state.
+export const deviceLinks = sqliteTable("device_links", {
+  id: text("id").primaryKey(),
+  ownerHash: text("owner_hash").notNull().unique(),
+  guestHash: text("guest_hash").unique(),
+  inviteHash: text("invite_hash"),
+  ownerName: text("owner_name").notNull(),
+  guestName: text("guest_name"),
+  inviteExpires: integer("invite_expires").notNull(),
+  expiresAt: integer("expires_at").notNull(),
+}, table => [index("device_links_expiry").on(table.expiresAt)]);
+
+export const deviceRoomGrants = sqliteTable("device_room_grants", {
+  linkId: text("link_id").notNull().references(() => deviceLinks.id,{onDelete:"cascade"}),
+  roomCode: text("room_code").notNull().references(() => rooms.code,{onDelete:"cascade"}),
+  playerId: text("player_id").notNull(),
+  recipient: text("recipient").notNull(),
+}, table => [
+  primaryKey({columns:[table.linkId,table.roomCode,table.recipient]}),
+  index("device_room_grants_room").on(table.roomCode),
+]);

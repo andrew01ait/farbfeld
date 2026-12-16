@@ -1,6 +1,6 @@
 # Farbfeld
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 [**Official Farbfeld website**](https://farbfeld-andrew.endruuu.chatgpt.site/) · [Spiel starten](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Impressum](https://farbfeld-andrew.endruuu.chatgpt.site/impressum)
 
@@ -73,6 +73,7 @@ Auf Handys stehen die vier Bretter in einem Zwei-mal-zwei-Raster mit vollständi
 
 
 
+[Version 1.35.1](public/version.json) · [Öffentliche App](https://farbfeld-andrew.endruuu.chatgpt.site/play)
 
 ## Neu 1.17.0: Bonusfelder, Random und gemeinsame Minen
 
@@ -134,6 +135,7 @@ corepack pnpm build
 ```
 
 The tests use synthetic rooms, in-memory/local databases, generated cryptographic keys and local/mock push receivers. They must not send test messages to real players. A successful push-provider response or browser display request is not evidence that a person read a notification.
+Der Build prüft Dokumentation und Versionskonsistenz. Die aktuelle PWA enthält 102 atomar gecachte lokale Dateien, einschließlich QR-Bibliotheken, Designs und Benachrichtigungsmodulen. APIs und Push-Abonnements werden nicht in den Offline-Dateicache gelegt. Kein CDN und keine externen Schriftarten. Die Web-Push-Bibliothek läuft ausschließlich auf dem Server.
 
 ## Source layout
 

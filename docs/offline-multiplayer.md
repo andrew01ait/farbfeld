@@ -1,6 +1,6 @@
 # Offline auf zwei bis sechs Handys
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Luftangriff in neuen Direktpartien
 

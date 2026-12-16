@@ -1,6 +1,6 @@
 # Internet-Spielräume
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Luftangriff in neuen Raumspielen
 
@@ -65,7 +65,7 @@ Der bisherige einzelne Zugang wird automatisch übernommen. Raumwechsel merken s
 
 Bestandsräume erhalten einmalig eine volle vierzehntägige Schonfrist, statt den alten Erstellungstermin als letzte Nutzung auszulegen. Bereinigung entfernt Raum und zugehörige Status-/Reaktions-/Push-Zuordnungen. Lokale Statistik bleibt erhalten. Ein bereits gelöschter Raum samt Spielstand kann darüber nicht wiederhergestellt werden.
 
-**Zugänge bleiben gerätegebunden, ohne Account:** Die Liste kennt nur auf diesem Gerät gespeicherte Schlüssel. Vor 1.11.0 bereits überschriebene oder gelöschte Zugänge können nicht allein anhand eines Namens rekonstruiert werden. Mit bekanntem Code kann man einer Lobby als neue Person beitreten; für eine laufende Partie ist der bisherige Spielerzugang nötig. „Zugang auf diesem Gerät entfernen“ entfernt nur den gewählten Eintrag und seine Hinweise, nicht andere Räume oder die Partie für Mitspielende.
+**Eigene Geräte verbinden, ohne Konto:** In den Einstellungen „Geräte verbinden“ öffnen, das Gerät benennen und einen einmaligen QR- oder Gerätecode erstellen. Auf dem anderen Gerät im gleichen Menü einlösen. Gespeicherte Internet-Räume beider Geräte werden mit ihrer bestehenden Spielerrolle angezeigt. Der normale Raumcode lädt weiterhin eine neue Person ein und kann keinen vorhandenen Spielerplatz übernehmen. Ursprüngliche Zugänge bleiben gerätelokal; die verknüpfte Berechtigung erlischt beim Trennen. Lokale Partien, Direktpartien und Push-Einstellungen bleiben getrennt. Nur bestätigte Züge sind auf beiden Geräten sichtbar.
 
 Beim App-Start/Rückkehren zur Startseite liefert ein einzelner Sammelabruf die Statuswerte aller gespeicherten Räume. Automatisch höchstens einmal pro Minute bei bekannten laufenden Spielen, im Hintergrund/ohne Internet pausiert; reine Lobbys starten keine dauernde Schleife. „Status aktualisieren“ ist eine manuelle Abfrage. Für den geöffneten Raum gilt weiter das adaptive bestehende Polling.
 

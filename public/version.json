@@ -1,25 +1,26 @@
 {
   "name": "Farbfeld",
-  "version": "1.34.7",
-  "releaseDate": "2026-12-05",
-  "offlineAssetCount": 101,
+  "version": "1.35.1",
+  "releaseDate": "2026-12-16",
+  "offlineAssetCount": 102,
   "directProtocol": 2,
   "savedGameSchema": 1,
   "releaseNotes": {
-    "1.34.7": {
+    "1.35.1": {
       "highlights": [
-        "Pfote, Ente und andere Designmotive fliegen gelegentlich durchs Spiel."
+        "Gerätecode bleibt beim Einrichten sichtbar."
       ],
       "details": [
-        "Nach mehreren bestätigten eigenen Zügen kann das Motiv aus deinem gewählten Design vorbeifliegen. Zwischen weiteren Reaktionen liegen mindestens drei Minuten. Bei reduzierter Bewegung bleibt das Motiv stehen."
+        "Gerätekopplung läuft beim Öffnen, auch wenn Farbfeld gleichzeitig den Verbindungsstatus aktualisieren möchte."
       ]
     },
-    "1.34.6": {
+    "1.35.0": {
       "highlights": [
-        "Die Details zum Luftangriff lassen sich auf- und zuklappen."
+        "Handy und Computer koppeln und dieselbe Online-Partie fortsetzen."
       ],
       "details": [
-        "Tippe auf die Luftangriff-Karte, um die Tabelle und Angriffsberichte zu sehen. Eingeklappt zeigt die Karte den eigenen Status. Bei einem einsetzbaren Angriff bleibt Ziel wählen erreichbar."
+        "Geräte benennen und einmalig per QR- oder Gerätecode verbinden. Gespeicherte Online-Räume erscheinen auf dem gekoppelten Gerät unter demselben Spielerplatz.",
+        "Kopplung jederzeit trennen. Lokale Partien, Direktpartien, Designs und Benachrichtigungen werden nicht übertragen."
       ]
     }
   }

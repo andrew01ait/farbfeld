@@ -1,6 +1,6 @@
 # Architektur
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
 
 ## Design-Reaktionen
 
@@ -324,7 +324,7 @@ QR-Daten enthalten vollständige Angebote/Antworten mit lokalen ICE-Kandidaten. 
 | `farbfeld.direct.v1` | Direktstand und persönliche Kopplungsdaten | dieses Gerät, nicht im Export |
 | `farbfeld.reactions.seen.v1` | begrenzte Anzeigecursor für Raumreaktionen | dieses Gerät, außerhalb der Spielbackups |
 | `farbfeld.prefs.v1`, `farbfeld.history.v1` | Design/Optionen, kompakte Ergebnisse mit optionaler Endezeit | dieses Gerät, lokaler Export |
-| Offline-Cache `farbfeld-v<Version>` | 101 statische Dateien | atomarer Service-Worker-Cache |
+| Offline-Cache `farbfeld-v<Version>` | 102 statische Dateien | atomarer Service-Worker-Cache |
 | IndexedDB `farbfeld.notifications.v1` | Opt-in, Gerätegeheimnis, Deduplizierung | Notification-Worker, nicht im Export |
 | D1 `room_presence` | gedrosselte Rückmeldungen je Raum/Mitglied, getrennt von Zugversionen | authentifizierter Raumzugang |
 | D1 `rooms` | Raumzustand, Version, letzte Nutzung und Bereinigungstermin | autorisierte Spieler-API |

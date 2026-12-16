@@ -1,6 +1,16 @@
 # Änderungsprotokoll
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.1 -->
+
+## 1.35.1 – 2026-12-16
+
+- Gerätecode wird nach dem Erstellen auch bei gleichzeitigem Statusabruf zuverlässig angezeigt.
+
+## 1.35.0 – 2026-12-16
+
+- Eigene Geräte per einmaligem Code koppeln, benennen und trennen.
+- Gespeicherte Internet-Räume erscheinen auf dem anderen Gerät mit derselben Spielerrolle. Bestätigte Züge bleiben serverseitig verbindlich.
+- Solo-, Direktpartien und Push-Einstellungen bleiben gerätelokal.
 
 ## 1.34.7 – 2026-12-05
 
