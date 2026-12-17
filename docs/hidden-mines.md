@@ -1,6 +1,6 @@
 # Versteckte Minen
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 Die Animationsvorschau unter **Hilfe & Diagnose** kann eine einzelne Bodenexplosion und zwei gleichzeitige Minen abspielen. [Animationsvorschau](offline-diagnostics.md#animationsvorschau)
 

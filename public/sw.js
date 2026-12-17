@@ -1,5 +1,5 @@
 importScripts('/game/notification-worker.js');
-const VERSION='1.35.1';
+const VERSION='1.35.2';
 const CACHE=`farbfeld-v${VERSION}`;
 const FILES=[
   '/play','/version.json','/game/style.css','/game/app.js',

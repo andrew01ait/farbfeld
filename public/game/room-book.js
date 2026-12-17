@@ -50,6 +50,37 @@ export class RoomBook{
   let saved=this.write(root);try{const legacy=JSON.parse(this.storage?.getItem(LEGACY_ROOM_KEY)||'null');if(legacy?.code===code)this.storage.removeItem(LEGACY_ROOM_KEY);}catch{saved=false;}return saved;
  }
 }
+// Linked rooms can arrive while a different set of rooms is already loading.
+// Only throttle seats that were actually included in a request this session.
+export class RoomIndexSchedule{
+ constructor(now=Date.now){this.now=now;this.attempts=new Map();}
+ last(entry){
+  const attempt=this.attempts.get(entry.code);
+  return attempt&&attempt.playerId===entry.playerId&&attempt.token===entry.token?attempt.at:-Infinity;
+ }
+ nextCheck(entries){
+  const times=entries.map(entry=>this.last(entry));
+  // After a late arrival, combine the next regular refresh into one batch again.
+  return (entries.length<=MAX_SAVED_ROOMS?Math.max(...times):Math.min(...times))+60000;
+ }
+ delay(entries,failures=0){
+  const codes=new Set(entries.map(entry=>entry.code));
+  for(const code of this.attempts.keys())if(!codes.has(code))this.attempts.delete(code);
+  if(!entries.length)return null;
+  if(entries.some(entry=>this.last(entry)===-Infinity))return 0;
+  if(failures)return failures===1?60000:120000;
+  if(!entries.some(entry=>entry.summary?.access==='ok'&&entry.summary.gameStatus==='playing'))return null;
+  return Math.max(0,this.nextCheck(entries)-this.now());
+ }
+ take(entries,force=false){
+  const now=this.now(),refresh=now>=this.nextCheck(entries);
+  const batch=entries.filter(entry=>force||this.last(entry)===-Infinity||refresh&&now-this.last(entry)>=60000)
+   .sort((a,b)=>this.last(a)-this.last(b)).slice(0,MAX_SAVED_ROOMS);
+  for(const {code,playerId,token} of batch)this.attempts.set(code,{playerId,token,at:now});
+  return batch;
+ }
+}
+
 // Room switches retain a local draft, but never apply it to a later turn/game.
 export class RoomDrafts{
  constructor(){this.values=new Map();}

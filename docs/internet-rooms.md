@@ -1,6 +1,12 @@
 # Internet-Spielräume
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Eigene Geräte verbinden
+
+Öffne **Einstellungen → Geräte verbinden**. Benenne deine Geräte und verwende den einmaligen QR-Code oder Gerätecode zum Koppeln. Auf dem zweiten Gerät siehst du deine Internet-Räume unter **Deine Räume** mit der Kennzeichnung **Vom verknüpften Gerät**. Dort spielst du mit demselben Spielerplatz weiter. Solo- und Direktpartien, Designs und Push-Einstellungen bleiben auf dem jeweiligen Gerät.
+
+Der Zugstatus erscheint automatisch nach der Serverantwort. Beim Öffnen siehst du direkt die laufende Partie. Über den Pokal kannst du den letzten Endstand der eigenen vorherigen Partie ansehen. Die Glocke auf der Startseite öffnet die Ergebnisliste. Zum Aktualisieren einer bereits gekoppelten App reicht **Jetzt aktualisieren**.
 
 ## Luftangriff in neuen Raumspielen
 
@@ -8,7 +14,7 @@ Mit Farbfeld 1.33.0 oder neuer auf allen teilnehmenden Geräten startet die gew�
 
 ## Revanche, Schatzsuche und versteckte Minen · 1.25.0
 
-Beim Wechsel zum Rückspiel bleibt das letzte fertige Ergebnis für die Teilnehmenden dieser Partie im Raum verfügbar. Ein Gast, der erst nach dem Neustart zurückkommt, sieht es automatisch, solange es auf seinem Gerät ungesehen ist. In Lobby und laufender Partie öffnet der Pokal neben dem Raumnamen den Endstand. Während der Vorbereitung steht er neben **Zur Startseite**. Über die Glocke bei **Deine Räume** findest du zudem frühere auf diesem Gerät erfasste Endstände mit Datum, Uhrzeit und deinem Ausgang. Neu eingeladene Personen sehen nur Ergebnisse ihrer eigenen Partien.
+Beim Wechsel zum Rückspiel bleibt das letzte fertige Ergebnis für die Teilnehmenden dieser Partie im Raum verfügbar. Mit dem ursprünglichen Zugang sehen zurückkehrende Gäste den ungesehenen Endstand automatisch. Auf dem verknüpften Gerät wählen sie ihn bei Bedarf selbst aus. In Lobby und laufender Partie öffnet der Pokal neben dem Raumnamen den Endstand. Während der Vorbereitung steht er neben **Zur Startseite**. Über die Glocke bei **Deine Räume** findest du zudem frühere auf diesem Gerät erfasste Endstände mit Datum, Uhrzeit und deinem Ausgang. Neu eingeladene Personen sehen nur Ergebnisse ihrer eigenen Partien.
 
 Schatzsuche in neu gestarteten Räumen bietet Heiß/Warm/Kalt, nächste Spur, fünf eigene Suchzüge und den Kettenbonus. Versteckte Minen können Gastgeber unter **Varianten** mit Schiffsboni kombinieren. Jede Person bestätigt Flotte und Minen auf dem eigenen Gerät direkt hintereinander. Beide Spielregeln erfordern auf allen Handys Farbfeld 1.25.0 oder neuer.
 

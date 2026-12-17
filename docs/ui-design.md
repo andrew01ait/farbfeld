@@ -1,6 +1,10 @@
 # Gemeinsame Gestaltung der Spielhinweise
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Stabiles Spielfeld am Computer
+
+Die Spaltenbreite des Bretts bestimmt auch die Zeilenhöhe. Beim Scrollen bleibt die Größe der 105 Felder gleich, auch unter der geöffneten Schusskarte. **Einpassen** und der manuelle Zoom verwenden dieselbe Geometrie. Im Querformat mit mindestens 560 Pixeln Breite, höchstens 650 Pixeln Höhe und grobem primärem Zeiger berücksichtigt das eingepasste Brett weiterhin den sichtbaren Platz.
 
 ## Spielanleitung
 

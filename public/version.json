@@ -1,26 +1,28 @@
 {
   "name": "Farbfeld",
-  "version": "1.35.1",
-  "releaseDate": "2026-12-16",
+  "version": "1.35.2",
+  "releaseDate": "2026-12-17",
   "offlineAssetCount": 102,
   "directProtocol": 2,
   "savedGameSchema": 1,
   "releaseNotes": {
+    "1.35.2": {
+      "highlights": [
+        "Verknüpfte Räume zeigen den Zugstatus von selbst und öffnen direkt die laufende Partie.",
+        "Am Computer bleiben die Felder beim Scrollen quadratisch."
+      ],
+      "details": [
+        "Die Startseite prüft auch die Räume vom anderen Gerät, sobald die Verbindung steht. Du musst dafür keinen Raum öffnen.",
+        "In diesen Räumen gelangst du direkt zum aktuellen Spiel. Den letzten Endstand findest du über den Pokal oder über die Glocke bei „Deine Räume“.",
+        "Das Spielfeld am Computer behält beim Scrollen seine Größe, auch wenn darüber die Schusskarte geöffnet ist."
+      ]
+    },
     "1.35.1": {
       "highlights": [
         "Gerätecode bleibt beim Einrichten sichtbar."
       ],
       "details": [
         "Gerätekopplung läuft beim Öffnen, auch wenn Farbfeld gleichzeitig den Verbindungsstatus aktualisieren möchte."
-      ]
-    },
-    "1.35.0": {
-      "highlights": [
-        "Handy und Computer koppeln und dieselbe Online-Partie fortsetzen."
-      ],
-      "details": [
-        "Geräte benennen und einmalig per QR- oder Gerätecode verbinden. Gespeicherte Online-Räume erscheinen auf dem gekoppelten Gerät unter demselben Spielerplatz.",
-        "Kopplung jederzeit trennen. Lokale Partien, Direktpartien, Designs und Benachrichtigungen werden nicht übertragen."
       ]
     }
   }

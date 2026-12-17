@@ -1,8 +1,10 @@
 # Farbfeld documentation
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
 
-## Aktueller Prüfbereich · Client 1.35.1
+## Aktueller Prüfbereich · Client 1.35.2
+
+[Geräte verbinden](internet-rooms.md#eigene-geräte-verbinden), [Zugstatus](room-status.md#räume-vom-anderen-gerät) und [Scrollen am Computer](responsive-qa.md#spielfeld-und-verknüpfte-räume). Die Browserprüfung deckt 32 Spielansichten und das Öffnen verknüpfter Räume ab.
 
 [Design-Reaktionen](reactions.md#design-reaktionen) passend zum aktuellen Design nach bestätigten Zügen. [Browserprüfung](responsive-qa.md#design-reaktionen--1347)
 

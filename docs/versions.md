@@ -1,6 +1,10 @@
 # Versionen und Kompatibilität
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## 1.35.2 · Scrollen und verknüpfte Geräte
+
+Bestehende Verbindungen aus 1.35.0 und 1.35.1 bleiben erhalten. Die Startseite lädt den Status der vom anderen Gerät stammenden Räume automatisch. Diese Räume öffnen die laufende Partie direkt. Das Desktop-Brett bleibt beim Scrollen stabil. Die Änderungen betreffen den Client. Der Offline-Cache enthält 102 Dateien. Spielstände, Direktprotokoll und Raum-API bleiben kompatibel.
 
 ## 1.34.7 · Design-Reaktionen
 

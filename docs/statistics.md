@@ -1,6 +1,6 @@
 # Geräteprofil und Statistik
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 ## Variantenpunkte in menschlichen Ergebnissen 1.21.0
 

@@ -28,7 +28,7 @@ export class BoardView {
     this.scroll=null;this.board=null;this.gesture=null;this.ignoreClickUntil=0;
     this.resizeFrame=0;
     const schedule=resize=>{
-      if(!resize&&(!this.landscape||Math.abs(this.scale-1)>.001||this.gesture))return;
+      if(!resize&&(!this.fitVisibleHeight||Math.abs(this.scale-1)>.001||this.gesture))return;
       cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame=requestAnimationFrame(()=>this.measure(resize));
     };
@@ -38,6 +38,9 @@ export class BoardView {
     window.visualViewport?.addEventListener('scroll',()=>schedule(false),{passive:true});
   }
   get landscape(){return window.matchMedia('(orientation: landscape)').matches&&window.innerWidth>=560;}
+  // Only short touch layouts fit the remaining viewport. On desktop, scrolling
+  // should move the whole board without changing the shape of its cells.
+  get fitVisibleHeight(){return this.landscape&&window.matchMedia('(max-height: 650px) and (pointer: coarse)').matches;}
   get percent(){return Math.round(this.scale*100);}
   snapshot(){return this.scroll?{left:this.scroll.scrollLeft,top:window.scrollY}:null;}
   attach(scroll,board,{center=false,previous=null}={}) {
@@ -57,16 +60,8 @@ export class BoardView {
     else scroll.scrollLeft=previous.left;
     this.paintLabel();
   }
-  measure(resize=false) {
-    if(!this.scroll?.isConnected||!this.board)return;
-    const orientation=this.landscape?'landscape':'portrait';
-    const changed=this.orientation!==null&&this.orientation!==orientation;
-    if(changed)this.scale=1;
-    this.orientation=orientation;
-    const midpoint=this.scroll.scrollLeft+this.scroll.clientWidth/2;
-    const ratio=midpoint/Math.max(1,this.board.offsetWidth);
-    this.board.classList.toggle('landscape-board',this.landscape);
-    const styles=getComputedStyle(this.board),card=this.scroll.closest('.board-card'),shell=this.scroll.closest('.app-shell');
+  availableHeight(){
+    const card=this.scroll.closest('.board-card'),shell=this.scroll.closest('.app-shell');
     const viewport=window.visualViewport;
     const visibleTop=viewport?.offsetTop??0;
     const visibleBottom=visibleTop+(viewport?.height??window.innerHeight);
@@ -78,15 +73,27 @@ export class BoardView {
     const colorsVisible=colorBar?.matches('.color-progress')&&getComputedStyle(colorBar).display!=='none';
     const colorSpace=colorsVisible?colorBar.getBoundingClientRect().height+padding(colorBar,'marginTop')+padding(colorBar,'marginBottom'):0;
     const bottomSpace=padding(this.scroll,'paddingBottom')+padding(card,'paddingBottom')+padding(card,'borderBottomWidth')+padding(shell,'paddingBottom')+safeBottom+colorSpace+2;
-    const available=Math.max(1,visibleBottom-top-bottomSpace);
+    return Math.max(1,visibleBottom-top-bottomSpace);
+  }
+  measure(resize=false) {
+    if(!this.scroll?.isConnected||!this.board)return;
+    const landscape=this.landscape,fitHeight=this.fitVisibleHeight;
+    const orientation=landscape?'landscape':'portrait';
+    const changed=this.orientation!==null&&this.orientation!==orientation;
+    if(changed)this.scale=1;
+    this.orientation=orientation;
+    const midpoint=this.scroll.scrollLeft+this.scroll.clientWidth/2;
+    const ratio=midpoint/Math.max(1,this.board.offsetWidth);
+    this.board.classList.toggle('landscape-board',landscape);
+    const styles=getComputedStyle(this.board);
     const scrollStyle=getComputedStyle(this.scroll),innerWidth=innerBoardWidth(this.scroll.clientWidth,parseFloat(scrollStyle.paddingLeft)||0,parseFloat(scrollStyle.paddingRight)||0);
-    const layout=boardLayout(innerWidth,available,this.landscape,{
+    const layout=boardLayout(innerWidth,fitHeight?this.availableHeight():Infinity,landscape,{
       rowGap:parseFloat(styles.rowGap)||0,columnGap:parseFloat(styles.columnGap)||0,
       rowLabelWidth:this.board.classList.contains('numbered-board')?parseFloat(styles.getPropertyValue('--board-row-label-width'))||20:0,
       minCellHeight:20,
       minCellRatio:2/3
     });
-    this.baseWidth=layout.width;this.baseRowHeight=this.landscape?layout.cellHeight:null;
+    this.baseWidth=layout.width;this.baseRowHeight=fitHeight?layout.cellHeight:null;
     this.applyWidth();
     if(changed)this.scroll.scrollLeft=Math.max(0,(this.board.offsetWidth-this.scroll.clientWidth)/2);
     else if(resize)this.scroll.scrollLeft=ratio*this.board.offsetWidth-this.scroll.clientWidth/2;

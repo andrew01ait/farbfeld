@@ -20,7 +20,7 @@ import {BOARD_CHOICES as BOARDS,BOARD_FEATURE,RANDOM_BOARD_FEATURE,validGameBoar
 import {REACTIONS,REACTION_FEATURE,REACTION_EXTRA_FEATURE,REACTION_INTERVAL,VersionTapCounter,ReactionOverlay,bindReactionPress,pickReactionMotion} from './reactions.js';
 import {GameNotifications,describePushDelivery} from './notifications.js';
 import {mergeStats,summarizeStats,summarizeOpponent,statsCategory,validStats,recentResults,storedResult,resultStandings} from './stats.js';
-import {RoomBook,RoomDrafts,MAX_SAVED_ROOMS,savedGamesPreview,filterSavedGames} from './room-book.js';
+import {RoomBook,RoomDrafts,RoomIndexSchedule,MAX_SAVED_ROOMS,savedGamesPreview,filterSavedGames} from './room-book.js';
 import {RoomConnectionState,connectionLabels,directPlayerStatus,homeRoomStatus,roomPollDelay,RoomPollScheduler} from './room-status.js';
 import {animationPreviewHTML,animationScene,mountAnimationPreview} from './animation-preview.js';
 import {animationGameScene} from './animation-game.js';
@@ -62,11 +62,13 @@ let statistics=mergeStats(read(STATSKEY,null),history);
 persist(STATSKEY,statistics);
 let colorNoticeGame='',seenColorNotices=new Set(),bonusNoticeGame='',seenBonusNotices=new Set(),treasureReadingSeen='';
 const boardView=new BoardView(),shotMapView=new ShotMapView(),placementView=new PlacementView(),roomConnection=new RoomConnectionState();
-let roomPollFailures=0,roomProgressKey='',roomProgressAt=performance.now(),roomEpoch=0,roomIndexChecked=false,roomIndexAttemptAt=-Infinity,savedRoomsMarkup='';
+let roomPollFailures=0,roomProgressKey='',roomProgressAt=performance.now(),roomEpoch=0,savedRoomsMarkup='';
+let loadingDeviceRooms=!!deviceLink.local;
+const roomIndex=new RoomIndexSchedule();
 const roomSnapshots=new Map();
 const roomPoller=new RoomPollScheduler({run:pollRoom,delay:()=>{
  if(document.hidden||navigator.onLine===false||busy||polling||!['home','room'].includes(screen))return null;
- if(screen==='home'){const entries=accessibleRooms();if(!entries.length||roomIndexChecked&&!entries.some(entry=>entry.summary?.access==='ok'&&entry.summary?.gameStatus==='playing'))return null;return roomPollFailures?Math.min(120000,60000*2**Math.min(roomPollFailures-1,1)):60000;}
+ if(screen==='home')return loadingDeviceRooms?null:roomIndex.delay(accessibleRooms(),roomPollFailures);
  return !room||roomAccessDenied?null:roomPollDelay({visible:true,online:true,screen,game:roomState?.game,playerId:room.playerId,failures:roomPollFailures,idleFor:performance.now()-roomProgressAt,busy:false});
 }});
 
@@ -327,19 +329,19 @@ async function openGameNotice({gameId}){
 }
 async function pollSavedRooms(force=false){
  if(polling||busy||document.hidden||navigator.onLine===false||screen!=='home'&&!(force&&dialog.open&&dialog.dataset.panel==='rooms'))return;
- if(!force&&Date.now()-roomIndexAttemptAt<60000)return;
- const sessions=accessibleRooms().slice(0,MAX_SAVED_ROOMS);if(!sessions.length)return;
- polling=true;roomIndexAttemptAt=Date.now();roomPoller.stop();const epoch=roomEpoch,activeCode=room?.code;
+ if(loadingDeviceRooms&&!force)return;
+ const sessions=roomIndex.take(accessibleRooms(),force);if(!sessions.length)return;
+ polling=true;roomPoller.stop();const epoch=roomEpoch,activeCode=room?.code;
  try{
   const data=await api('index',{rooms:sessions.map(entry=>({code:entry.code,token:entry.token})),activeCode},null);
   for(const item of data.rooms||[]){
    const session=sessions.find(entry=>entry.code===item.code),stored=savedRoomAccess(item.code);
-   if(!session||stored?.token!==session.token||stored.summary?.version>item.version)continue;
+   if(!session||stored?.token!==session.token||stored.playerId!==session.playerId||stored.summary?.version>item.version)continue;
    updateRoomAccess(item.code,session.token,{...item,resultId:item.result?.id});
    for(const result of [item.previousResult,item.result])recordRoomSummaryResult(result,item.roomName);
   }
   if(screen==='home')notifications.seeRooms((data.rooms||[]).filter(item=>!sessions.find(entry=>entry.code===item.code)?.linkedDevice));
-  roomIndexChecked=true;roomPollFailures=0;
+  roomPollFailures=0;
   if(screen==='home'&&epoch===roomEpoch){if(data.reactionRoom===activeCode)reactionOverlay.receiveRoom(data.reactions||[],activeCode+':'+(data.reactionGameId||'')+':'+data.reactionPlayerId);refreshSavedRooms();}
  }catch{roomPollFailures++;if(screen==='home')refreshSavedRooms();}
  finally{polling=false;roomPoller.refresh();}
@@ -569,8 +571,9 @@ function showResults(g=currentGame()){
 }
 const resultPanelOpen=()=>dialog.open&&['finished','result-scores'].includes(dialog.dataset.panel);
 const resultForAction=(button,g)=>resultPanelOpen()&&dialog.contains(button)?resultDialog?.game:g;
+const nextAutomaticResult=context=>resultNotice.next(currentGame(),previousResult(),context,{linkedDevice:screen==='room'&&room?.linkedDevice});
 function scheduleResultPresentation(delay=0){
- const context=resultContext(),visible=['game','room','direct'].includes(screen),g=visible?resultNotice.next(currentGame(),previousResult(),context):null;
+ const context=resultContext(),visible=['game','room','direct'].includes(screen),g=visible?nextAutomaticResult(context):null;
  if(!g||busy){if(resultPending)clearTimeout(resultPending.timer);resultPending=null;return;}
  const key=resultNotice.key(g,context);if(resultPending?.key===key)return;
  if(resultPending)clearTimeout(resultPending.timer);resultPending=null;
@@ -580,7 +583,7 @@ function scheduleResultPresentation(delay=0){
  task.timer=setTimeout(()=>{
   if(resultPending!==task)return;resultPending=null;
   if(!['game','room','direct'].includes(screen)||resultContext()!==context||blocked())return;
-  const latest=resultNotice.next(currentGame(),previousResult(),context);
+  const latest=nextAutomaticResult(context);
   if(latest&&resultNotice.key(latest,context)===key)showResults(latest);
  },Math.max(120,delay));
 }
@@ -919,7 +922,6 @@ function deviceLinkChanged(){
   roomDrafts.clear(disconnected.code+':'+disconnected.playerId);roomSnapshots.delete(disconnected.code+':'+disconnected.playerId);
   if(screen==='room'){busy=false;screen='home';resetSelection();render();toast('Der Zugang vom anderen Gerät ist nicht mehr verfügbar.');}
  }
- roomIndexChecked=false;
  refreshSavedRooms();roomPoller.refresh();
  if(dialog.open&&dialog.dataset.panel==='device-link'&&!deviceFormBusy&&!document.activeElement?.matches('#device-link-name,#device-link-code,#device-rename'))deviceLinkPanel();
 }
@@ -1527,7 +1529,18 @@ else if(onlineDiagnose){
  showAnimationPreview();
 }
 else{
-window.addEventListener('online',()=>{if(['room','home'].includes(screen)&&room)pollRoom();refreshDeviceLink().catch(()=>{});});window.addEventListener('offline',()=>{if(['room','home'].includes(screen)&&room){roomConnection.fail(room.code);roomPoller.stop();networkError='Du bist offline. Für den Spielraum brauchst du Internet.';render();}else if(screen==='direct')toast(direct.ready?'Internet getrennt. Eure Direktpartie läuft im WLAN/Hotspot weiter.':'Kein Internet. Die QR-Kopplung bleibt im gemeinsamen WLAN/Hotspot möglich.');else toast('Du bist offline. Deine lokale Partie läuft weiter.');});
+window.addEventListener('online',()=>{
+ if(screen==='room'&&room)pollRoom();
+ refreshDeviceLink().catch(()=>{}).finally(()=>{
+  if(screen==='home'){refreshSavedRooms();pollSavedRooms();roomPoller.refresh();}
+ });
+});
+window.addEventListener('offline',()=>{
+ if(screen==='home'&&accessibleRooms().length){roomPoller.stop();refreshSavedRooms();}
+ else if(screen==='room'&&room){roomConnection.fail(room.code);roomPoller.stop();networkError='Du bist offline. Für den Spielraum brauchst du Internet.';render();}
+ else if(screen==='direct')toast(direct.ready?'Internet getrennt. Eure Direktpartie läuft im WLAN/Hotspot weiter.':'Kein Internet. Die QR-Kopplung bleibt im gemeinsamen WLAN/Hotspot möglich.');
+ else toast('Du bist offline. Deine lokale Partie läuft weiter.');
+});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='room')roomAnnounced='';syncNotificationContext();notifications.visibility();roomPoller.refresh();if(!document.hidden)refreshDeviceLink().catch(()=>{});if(!document.hidden&&['room','home'].includes(screen)&&accessibleRooms().length){refreshRoomIndicators();pollRoom();}scheduleComputer();});
 window.addEventListener('pagehide',()=>{roomPoller.stop();if(notifications.state.enabled&&notifications.state.pushReady)notifications.request('presence',{visible:false},true).catch(()=>{});});
 window.addEventListener('online',()=>notifications.retry().catch(()=>{}));
@@ -1557,8 +1570,11 @@ if(launchUrl.searchParams.get('umzug')==='1')appRecovery();
 
 if(launchUrl.searchParams.has('direct')&&direct.saved){screen='direct';render();}
 
-if(accessibleRooms().length&&screen==='home')pollRoom();
-refreshDeviceLink().catch(()=>{});
+// At startup include both local and linked rooms in the first status request.
+refreshDeviceLink().catch(()=>{}).finally(()=>{
+ loadingDeviceRooms=false;
+ if(screen==='home')roomPoller.refresh();
+});
 window.addEventListener('focus',()=>refreshDeviceLink().catch(()=>{}));
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshDeviceLink().catch(()=>{});});
 setInterval(()=>{if(!document.hidden&&dialog.open&&dialog.dataset.panel==='device-link'&&deviceLink.local)refreshDeviceLink().catch(()=>{});},5000);

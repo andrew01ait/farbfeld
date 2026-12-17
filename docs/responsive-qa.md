@@ -1,6 +1,12 @@
 # Responsive QA
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Spielfeld und verknüpfte Räume
+
+Im Chromium-Test bei 1440 × 900 CSS-Pixeln mit geöffneter Schusskarte wurden aus 44,5 × 29,7 Pixeln in 1.35.1 durchgehend 44,5 × 44,5 Pixel in 1.35.2. Fünf Scrollpositionen wurden bei 100 % vermessen. Die zwölf Standardgrößen sowie 680 × 650, 681 × 651, 1366 × 600 und 1630 × 902 zeigten je eine Zweierpartie mit eigener Auswahl und eine Sechserpartie im Wartezustand. In 32 Ansichten blieben alle 105 Zellen quadratisch, die eingepassten Bretter innerhalb ihrer Breite und die festen Würfelkarten innerhalb des Bildschirms. Der Test prüfte lange Namen, Spielerchips, zwei Designs und in fünf breiten Ansichten auch Zoom und erneutes Einpassen.
+
+Der Spielcontroller erhielt synthetische Antworten für reine Gerätezugänge, gemischte Zugänge und verzögerte Antworten. Die Räume zeigten ihren Status vor dem ersten Öffnen. Pokal und Glocke öffneten das gewählte frühere Ergebnis, der aktuelle Endstand erschien einmal. Nachträglich freigegebene Räume erhielten eine eigene erste Abfrage. Auch beim Start ohne Netz und nach erneuter Verbindung erschienen die Angaben von selbst. Während einer laufenden Anfrage kam ein vierter Raum hinzu. Seine Statuszeile aktualisierte sich im bereits geöffneten Dialog **Alle Räume**. Die Testdaten lagen nur im Arbeitsspeicher. Die Browsergrößen simulieren keine physische Kopplung zwischen Windows und Android. Die Anpassung für kurze Touch-Querformate wurde separat mit simulierten Eingabemerkmalen getestet.
 
 ## Design-Reaktionen · 1.34.7
 

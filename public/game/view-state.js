@@ -168,5 +168,9 @@ export class ResultNotice {
   return !this.seen.has(key);
  }
  claim(game,context){if(!this.ready(game,context))return false;this.seen.add(this.key(game,context));if(this.seen.size>100)this.seen.delete(this.seen.values().next().value);return true;}
- next(current,previous,context){return [previous,current].find(game=>this.ready(game,context));}
+ next(current,previous,context,{linkedDevice=false}={}){
+  // A new device has no read receipts for the other device's past games.
+  // Keep the archive unread and available via the trophy and results list.
+  return (linkedDevice?[current]:[previous,current]).find(game=>this.ready(game,context));
+ }
 }

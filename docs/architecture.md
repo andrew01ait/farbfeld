@@ -1,6 +1,12 @@
 # Architektur
 
-<!-- farbfeld-version: 1.35.1 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Erste Raumabfrage und Ergebniswahl
+
+Beim Start mit gespeicherter Geräteverbindung wartet die Übersicht den ersten Verbindungsversuch ab. Danach plant der vorhandene Raumtimer den gemeinsamen Abruf. `RoomIndexSchedule` merkt sich zuletzt angefragte Zugänge im Arbeitsspeicher. Neue Räume und gewechselte Spielerplätze werden auch nach einer laufenden Anfrage berücksichtigt. Die Antwort wird mit dem aktuellen Raumzugang und der Spielversion abgeglichen.
+
+Die Wahl der automatischen Endmeldung berücksichtigt bei der Planung und im verzögerten Aufruf, ob der Zugang über `DeviceLink` kommt. Für diese Räume wählt `ResultNotice` ausschließlich die aktuelle Partie. Der Archivzugriff und die lokale Lesebestätigung bleiben getrennt.
 
 ## Design-Reaktionen
 

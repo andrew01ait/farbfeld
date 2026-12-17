@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {RoomBook,RoomDrafts,ROOM_BOOK_KEY,LEGACY_ROOM_KEY,MAX_SAVED_ROOMS} from '../public/game/room-book.js';
+import {RoomBook,RoomDrafts,RoomIndexSchedule,ROOM_BOOK_KEY,LEGACY_ROOM_KEY,MAX_SAVED_ROOMS} from '../public/game/room-book.js';
 import {createGame,rollGame} from '../public/game/engine.js';
 function fixture(){const values=new Map();let now=100000;const storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value),removeItem:key=>values.delete(key)};return {values,storage,book:new RoomBook({storage,now:()=>now}),advance:ms=>now+=ms};}
 const session=(code='AAAA2345',token='fixture-a',playerId='host')=>({code,token,playerId,roomName:'Raum '+code});
@@ -69,4 +69,42 @@ test('Teilnehmercache übernimmt nur begrenzte Namen und explizite Gastgebermark
 });
 test('Alte Zugänge ohne Namensliste bleiben gültig und ein Gastgeberwechsel aktualisiert nur die Übersicht',()=>{
  const h=fixture(),a=session();h.book.save(a);assert.equal(h.book.get(a.code).summary,null);h.book.update(a.code,a.token,{access:'ok',version:12,participants:[{name:'Robin',host:true},{name:'Bea',host:false}]});h.book.update(a.code,a.token,{access:'ok',version:12,participants:[{name:'Robin',host:false},{name:'Bea',host:true}]});assert.equal(h.book.get(a.code).summary.version,12);assert.deepEqual(h.book.get(a.code).summary.participants.map(p=>p.host),[false,true]);assert.equal(h.book.get(a.code).token,a.token);
+});
+
+test('Linked rooms are due immediately, including arrivals during an original room request',()=>{
+ let now=1000;
+ const index=new RoomIndexSchedule(()=>now),original=session(),linked={...session('BBBB2345','paired','guest'),linkedDevice:true};
+ assert.equal(index.delay([]),null);
+ assert.equal(index.delay([original]),0);
+ assert.deepEqual(index.take([original]),[original]);
+ now+=15;
+ const both=[original,linked];
+ assert.equal(index.delay(both),0);
+ assert.deepEqual(index.take(both),[linked]);
+ assert.deepEqual(index.take(both),[]);
+ assert.equal(index.delay(both,1),60000);
+ assert.equal(index.delay(both,2),120000);
+ original.summary={access:'ok',gameStatus:'lobby'};linked.summary={access:'ok',gameStatus:'lobby'};
+ assert.equal(index.delay(both),null);
+ linked.summary.gameStatus='playing';assert.equal(index.delay(both),60000);
+ now+=59985;assert.deepEqual(index.take(both),[]);
+ now+=15;assert.deepEqual(index.take(both),both);
+ assert.deepEqual(index.take(both,true),both);
+});
+test('A mixed cold start shares one batch and changing seats or replacing a grant cannot reuse an old check',()=>{
+ const index=new RoomIndexSchedule(()=>5),original=session(),linked={...session('BBBB2345','pair','guest'),linkedDevice:true};
+ assert.deepEqual(index.take([original,linked]),[original,linked]);
+ assert.deepEqual(index.take([original,{...linked,roomName:'Test'}]),[]);
+ for(const entry of [{...linked,playerId:'other'},{...linked,playerId:'other',token:'new'}]){
+  assert.equal(index.delay([entry,original]),0);
+  assert.deepEqual(index.take([entry,original]),[entry]);
+ }
+ assert.equal(index.delay([]),null);assert.equal(index.delay([original]),0);
+});
+test('Room status requests are bounded and extra device rooms are not starved by the first 50',()=>{
+ const index=new RoomIndexSchedule(()=>12),rooms=Array.from({length:MAX_SAVED_ROOMS+3},(_,i)=>session('TEST'+String(i).padStart(4,'0')));
+ assert.equal(index.take(rooms).length,MAX_SAVED_ROOMS);
+ assert.equal(index.delay(rooms),0);
+ assert.deepEqual(index.take(rooms),rooms.slice(MAX_SAVED_ROOMS));
+ assert.equal(index.delay(rooms),null);
 });
