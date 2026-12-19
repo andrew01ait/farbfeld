@@ -12,13 +12,15 @@ import {createPwa,APP_VERSION} from './pwa.js';
 import {DirectDiagnostics} from './direct-diagnostics.js';
 import {DirectSession} from './direct.js';
 import {DirectUi,directStatus} from './direct-ui.js';
+import {DeviceLink,DEVICE_LINK_KEY,normalizeDeviceCode,formatDeviceCode} from './device-link.js';
+import {qrSvg} from './qr.js';
 import {DIRECT_KEY} from './direct-game.js';
 import {gameResultRecord,stampFinishedGame,validFinishTime,isHidden,isScoreHidden,scoreBreakdown,columnStatus,colorAnnouncements,colorCompletionText,HIDDEN_FEATURE} from './game-info.js';
 import {BOARD_CHOICES as BOARDS,BOARD_FEATURE,RANDOM_BOARD_FEATURE,validGameBoard,boardFor,validBoardId} from './boards.js';
 import {REACTIONS,REACTION_FEATURE,REACTION_EXTRA_FEATURE,REACTION_INTERVAL,VersionTapCounter,ReactionOverlay,bindReactionPress,pickReactionMotion} from './reactions.js';
 import {GameNotifications,describePushDelivery} from './notifications.js';
 import {mergeStats,summarizeStats,summarizeOpponent,statsCategory,validStats,recentResults,storedResult,resultStandings} from './stats.js';
-import {RoomBook,RoomDrafts,MAX_SAVED_ROOMS,savedGamesPreview,filterSavedGames} from './room-book.js';
+import {RoomBook,RoomDrafts,RoomIndexSchedule,MAX_SAVED_ROOMS,savedGamesPreview,filterSavedGames} from './room-book.js';
 import {RoomConnectionState,connectionLabels,directPlayerStatus,homeRoomStatus,roomPollDelay,RoomPollScheduler} from './room-status.js';
 import {animationPreviewHTML,animationScene,mountAnimationPreview} from './animation-preview.js';
 import {animationGameScene} from './animation-game.js';
@@ -35,6 +37,17 @@ const $=s=>document.querySelector(s),app=$('#app'),dialog=$('#dialog');
 let animationPreviewCleanup=null,tutorialCleanup=null;
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 const roomBook=new RoomBook(diagnosticApp?{storage:null}:{}),roomDrafts=new RoomDrafts();
+const deviceLink=new DeviceLink({...(diagnosticApp?{storage:null}:{}),changed:deviceLinkChanged});
+let deviceSyncPending=null,deviceFormBusy=false;
+function accessibleRooms(){
+ const original=roomBook.entries();
+ return [...original,...deviceLink.entries(original,roomBook.read().forgotten)].sort((a,b)=>b.lastOpenedAt-a.lastOpenedAt||a.code.localeCompare(b.code));
+}
+const savedRoomAccess=code=>roomBook.get(code)||accessibleRooms().find(entry=>entry.code===code)||null;
+function updateRoomAccess(code,token,data){
+ return roomBook.get(code)?.token===token?roomBook.update(code,token,data):deviceLink.update(code,token,data);
+}
+
 const KEY='farbfeld.game.v1',ROOMKEY='farbfeld.room.v1',PREFKEY='farbfeld.prefs.v1',HISTORYKEY='farbfeld.history.v1',STATSKEY='farbfeld.stats.v1';
 function read(key,fallback){if(diagnosticApp&&key!==PREFKEY)return fallback;try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
 const prefs={patterns:false,haptics:true,theme:'classic',boardId:'classic',computerDifficulty:'medium',reactionsUnlocked:false,...read(PREFKEY,{})};
@@ -49,11 +62,13 @@ let statistics=mergeStats(read(STATSKEY,null),history);
 persist(STATSKEY,statistics);
 let colorNoticeGame='',seenColorNotices=new Set(),bonusNoticeGame='',seenBonusNotices=new Set(),treasureReadingSeen='';
 const boardView=new BoardView(),shotMapView=new ShotMapView(),placementView=new PlacementView(),roomConnection=new RoomConnectionState();
-let roomPollFailures=0,roomProgressKey='',roomProgressAt=performance.now(),roomEpoch=0,roomIndexChecked=false,roomIndexAttemptAt=-Infinity,savedRoomsMarkup='';
+let roomPollFailures=0,roomProgressKey='',roomProgressAt=performance.now(),roomEpoch=0,savedRoomsMarkup='';
+let loadingDeviceRooms=!!deviceLink.local;
+const roomIndex=new RoomIndexSchedule();
 const roomSnapshots=new Map();
 const roomPoller=new RoomPollScheduler({run:pollRoom,delay:()=>{
  if(document.hidden||navigator.onLine===false||busy||polling||!['home','room'].includes(screen))return null;
- if(screen==='home'){const entries=roomBook.entries();if(!entries.length||roomIndexChecked&&!entries.some(entry=>entry.summary?.access==='ok'&&entry.summary?.gameStatus==='playing'))return null;return roomPollFailures?Math.min(120000,60000*2**Math.min(roomPollFailures-1,1)):60000;}
+ if(screen==='home')return loadingDeviceRooms?null:roomIndex.delay(accessibleRooms(),roomPollFailures);
  return !room||roomAccessDenied?null:roomPollDelay({visible:true,online:true,screen,game:roomState?.game,playerId:room.playerId,failures:roomPollFailures,idleFor:performance.now()-roomProgressAt,busy:false});
 }});
 
@@ -153,10 +168,10 @@ function roomTurnHTML(value){
 function roomHomeMeta(entry=room){const count=entry?.summary?.memberCount;return entry.code+(count?' · '+count+(count===1?' Person':' Personen'):'');}
 function roomResumeHTML(entry=room,manage=false){
  const value=roomHomeStatus(entry),due=entry.summary?.cleanupAt&&entry.summary.cleanupAt<=Date.now()&&entry.summary.access==='ok';
- return '<article class="resume room-resume '+(value.kind==='turn'?'your-turn':'')+'" data-room-card="'+entry.code+'"><div class="room-resume-info"><strong>'+esc(entry.roomName||'Dein Spielraum')+'</strong>'+savedGameMetaHTML('room',roomHomeMeta(entry))+participantsHTML(entry.summary?.participants)+'<div class="room-resume-status" data-room-turn role="status">'+roomTurnHTML(value)+'</div>'+(due?'<small class="room-cleanup-warning">14 Tage inaktiv · Öffnen, solange noch vorhanden</small>':'')+'</div><div class="room-card-actions"><button class="icon-btn room-open" data-action="open-saved-room" data-code="'+entry.code+'" aria-label="'+esc((entry.roomName||'Spielraum')+' '+entry.code+' öffnen')+'" title="Spielraum öffnen"><span class="visually-hidden" data-room-open>'+value.button+'</span>'+icon('arrow')+'</button>'+(manage?'<button class="icon-btn room-remove" aria-label="'+esc('Zugang zu '+(entry.roomName||entry.code)+' auf diesem Gerät entfernen')+'" title="Zugang entfernen" data-action="forget-saved-room" data-code="'+entry.code+'">'+icon('trash')+'</button>':'')+'</div></article>';
+ return '<article class="resume room-resume '+(value.kind==='turn'?'your-turn':'')+'" data-room-card="'+entry.code+'"><div class="room-resume-info"><strong>'+esc(entry.roomName||'Dein Spielraum')+'</strong>'+savedGameMetaHTML('room',roomHomeMeta(entry))+(entry.linkedDevice?'<small class="linked-room-tag">Vom verknüpften Gerät</small>':'')+participantsHTML(entry.summary?.participants)+'<div class="room-resume-status" data-room-turn role="status">'+roomTurnHTML(value)+'</div>'+(due?'<small class="room-cleanup-warning">14 Tage inaktiv · Öffnen, solange noch vorhanden</small>':'')+'</div><div class="room-card-actions"><button class="icon-btn room-open" data-action="open-saved-room" data-code="'+entry.code+'" aria-label="'+esc((entry.roomName||'Spielraum')+' '+entry.code+' öffnen')+'" title="Spielraum öffnen"><span class="visually-hidden" data-room-open>'+value.button+'</span>'+icon('arrow')+'</button>'+(manage?'<button class="icon-btn room-remove" aria-label="'+esc('Zugang zu '+(entry.roomName||entry.code)+' auf diesem Gerät entfernen')+'" title="Zugang entfernen" data-action="forget-saved-room" data-code="'+entry.code+'">'+icon('trash')+'</button>':'')+'</div></article>';
 }
 function savedGameItems(){
- const items=roomBook.entries().map(entry=>({key:'room:'+entry.code,kind:'room',mode:'online',entry,lastOpenedAt:entry.lastOpenedAt,needsAction:roomHomeStatus(entry).kind==='turn',searchText:[entry.roomName,entry.code,...(entry.summary?.participants||[]).map(p=>p.name)].join(' ')}));
+ const items=accessibleRooms().map(entry=>({key:'room:'+entry.code,kind:'room',mode:'online',entry,lastOpenedAt:entry.lastOpenedAt,needsAction:roomHomeStatus(entry).kind==='turn',searchText:[entry.roomName,entry.code,...(entry.summary?.participants||[]).map(p=>p.name)].join(' ')}));
  if(local?.status==='playing'){
   const pid=local.mode==='local'?nextLocalPlayer(local):0;
   items.push({key:'local',kind:'local',mode:'offline',needsAction:!!local.players[pid]&&!local.players[pid].left&&(canAct(local,pid)||local.phase==='roll'&&local.active===pid),searchText:[local.mode==='solo'?'Solo':local.mode==='computer'?'Computer':'Ein Handy',...local.players.map(p=>p.name)].join(' ')});
@@ -254,15 +269,15 @@ function rememberRoomSnapshot(data,session=room){
  if(!session)return;
  const pid=data.game?.players.findIndex(player=>player.id===session.playerId)??-1;
  roomSnapshots.set(session.code+':'+session.playerId,data);
- const previous=roomBook.get(session.code);if(previous?.token!==session.token)return;
- if(!roomBook.update(session.code,session.token,{access:'ok',roomName:data.roomName||'',memberCount:data.members?.length,participants:data.members?.map(m=>({name:m.name,host:m.id===data.hostId})),gameStatus:data.game?.status||'lobby',resultId:latestFinished(data.game,data.lastResult)?.gameId,round:data.game?.round||0,version:data.version,turn:homeRoomStatus(data.game,session.playerId),...(data.cleanupAt!==undefined?{cleanupAt:data.cleanupAt,lastUsedAt:data.lastUsedAt,cleanupDue:data.cleanupDue}:{})}))toast('Der Raumzugang konnte nicht auf diesem Gerät gespeichert werden.');
+ const previous=savedRoomAccess(session.code);if(previous?.token!==session.token)return;
+ if(!updateRoomAccess(session.code,session.token,{access:'ok',roomName:data.roomName||'',memberCount:data.members?.length,participants:data.members?.map(m=>({name:m.name,host:m.id===data.hostId})),gameStatus:data.game?.status||'lobby',resultId:latestFinished(data.game,data.lastResult)?.gameId,round:data.game?.round||0,version:data.version,turn:homeRoomStatus(data.game,session.playerId),...(data.cleanupAt!==undefined?{cleanupAt:data.cleanupAt,lastUsedAt:data.lastUsedAt,cleanupDue:data.cleanupDue}:{})}))toast('Der Raumzugang konnte nicht auf diesem Gerät gespeichert werden.');
  if(room?.code===session.code&&room.token===session.token)room.roomName=data.roomName||'';
 }
 async function openSavedRoom(code){
  if(busy){toast('Bitte kurz auf die Bestätigung warten.');return;}
- const session=roomBook.get(code);if(!session){roomSetup();$('#room-code').value=code||'';return;}
+ const session=savedRoomAccess(code);if(!session){roomSetup();$('#room-code').value=code||'';return;}
  rememberRoomDraft();roomEpoch++;roomPoller.stop();room={...session};roomState=session.summary?.access==='ok'?roomSnapshots.get(code+':'+session.playerId)||null:null;roomConnection.clear();roomAccessDenied=false;networkError='';roomPollFailures=0;roomAnnounced='';resetSelection();inspectPid=null;handover=false;screen='room';closeModal();
- if(!roomBook.save(session,{activate:true,opened:true}))toast('Der Raumzugang ist nur vorübergehend gespeichert.');
+ if(session.linkedDevice)deviceLink.opened(code);else if(!roomBook.save(session,{activate:true,opened:true}))toast('Der Raumzugang ist nur vorübergehend gespeichert.');
  const epoch=roomEpoch;busy=true;render(true);window.scrollTo(0,0);
  if(navigator.onLine===false){networkError='Du bist offline. Zum Öffnen und Erneuern dieses Spielraums brauchst du Internet.';busy=false;render();return;}
  try{
@@ -271,7 +286,7 @@ async function openSavedRoom(code){
   const pid=data.game?.players.findIndex(player=>player.id===session.playerId)??-1,draft=roomDrafts.restore(code+':'+session.playerId,data.game,pid);if(draft){choice=draft.choice;selection=draft.cells;}
   recordRoomResults(data);
   reactionOverlay.receiveRoom(data.reactions||[],session.code+':'+(data.game?.gameId||'')+':'+session.playerId);
- }catch(error){if(epoch!==roomEpoch)return;roomConnection.fail(code);networkError=error.status?error.message:'Der Spielraum ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung.';if(error.status===403||error.status===404){roomAccessDenied=true;roomState=null;roomBook.update(code,session.token,{access:error.status===404?'missing':'denied'});}toast(networkError);}
+ }catch(error){if(epoch!==roomEpoch)return;roomConnection.fail(code);networkError=error.status?error.message:'Der Spielraum ist gerade nicht erreichbar. Bitte prüfe deine Internetverbindung.';if(error.status===403||error.status===404){roomAccessDenied=true;roomState=null;updateRoomAccess(code,session.token,{access:error.status===404?'missing':'denied'});}toast(networkError);}
  finally{if(epoch===roomEpoch){busy=false;render(true);}}
 }
 function resumeLocalGame(){
@@ -314,19 +329,19 @@ async function openGameNotice({gameId}){
 }
 async function pollSavedRooms(force=false){
  if(polling||busy||document.hidden||navigator.onLine===false||screen!=='home'&&!(force&&dialog.open&&dialog.dataset.panel==='rooms'))return;
- if(!force&&Date.now()-roomIndexAttemptAt<60000)return;
- const sessions=roomBook.entries().slice(0,MAX_SAVED_ROOMS);if(!sessions.length)return;
- polling=true;roomIndexAttemptAt=Date.now();roomPoller.stop();const epoch=roomEpoch,activeCode=room?.code;
+ if(loadingDeviceRooms&&!force)return;
+ const sessions=roomIndex.take(accessibleRooms(),force);if(!sessions.length)return;
+ polling=true;roomPoller.stop();const epoch=roomEpoch,activeCode=room?.code;
  try{
   const data=await api('index',{rooms:sessions.map(entry=>({code:entry.code,token:entry.token})),activeCode},null);
   for(const item of data.rooms||[]){
-   const session=sessions.find(entry=>entry.code===item.code),stored=roomBook.get(item.code);
-   if(!session||stored?.token!==session.token||stored.summary?.version>item.version)continue;
-   roomBook.update(item.code,session.token,{...item,resultId:item.result?.id});
+   const session=sessions.find(entry=>entry.code===item.code),stored=savedRoomAccess(item.code);
+   if(!session||stored?.token!==session.token||stored.playerId!==session.playerId||stored.summary?.version>item.version)continue;
+   updateRoomAccess(item.code,session.token,{...item,resultId:item.result?.id});
    for(const result of [item.previousResult,item.result])recordRoomSummaryResult(result,item.roomName);
   }
-  if(screen==='home')notifications.seeRooms(data.rooms||[]);
-  roomIndexChecked=true;roomPollFailures=0;
+  if(screen==='home')notifications.seeRooms((data.rooms||[]).filter(item=>!sessions.find(entry=>entry.code===item.code)?.linkedDevice));
+  roomPollFailures=0;
   if(screen==='home'&&epoch===roomEpoch){if(data.reactionRoom===activeCode)reactionOverlay.receiveRoom(data.reactions||[],activeCode+':'+(data.reactionGameId||'')+':'+data.reactionPlayerId);refreshSavedRooms();}
  }catch{roomPollFailures++;if(screen==='home')refreshSavedRooms();}
  finally{polling=false;roomPoller.refresh();}
@@ -341,8 +356,8 @@ function refreshSavedRooms(){
  refreshRoomManagerResults();
 }
 function requestForgetRoom(code){
- if(!roomBook.get(code))return;
- openModal('Raum ausblenden?','<p>Nur der gespeicherte Zugang zu diesem Raum wird auf diesem Gerät entfernt. Andere gespeicherte Räume bleiben erhalten. Ohne diesen Zugang kannst du in eine laufende Partie nicht wieder einsteigen.</p><button class="primary" data-action="confirm-forget-room" data-code="'+code+'">Raum auf diesem Gerät entfernen</button><button class="outline-btn" data-action="manage-rooms">Zurück zu den Räumen</button>');
+ const entry=savedRoomAccess(code);if(!entry)return;
+ openModal('Raum ausblenden?',entry.linkedDevice?'<p>Dieser verknüpfte Raum wird nur hier ausgeblendet. Auf dem anderen Gerät bleibt er erhalten.</p><button class="primary" data-action="confirm-forget-room" data-code="'+code+'">Raum auf diesem Gerät ausblenden</button><button class="outline-btn" data-action="manage-rooms">Zurück zu den Räumen</button>':'<p>Nur der gespeicherte Zugang zu diesem Raum wird auf diesem Gerät entfernt. Andere gespeicherte Räume bleiben erhalten. Ohne diesen Zugang kannst du in eine laufende Partie nicht wieder einsteigen.</p><button class="primary" data-action="confirm-forget-room" data-code="'+code+'">Raum auf diesem Gerät entfernen</button><button class="outline-btn" data-action="manage-rooms">Zurück zu den Räumen</button>');
 }
 function connectionInfo(pid){
  const state=screen==='room'?roomConnection.status(room?.code,roomState?.members[pid]?.id,room?.playerId):screen==='direct'?directPlayerStatus(direct.manager,pid):null;
@@ -556,8 +571,9 @@ function showResults(g=currentGame()){
 }
 const resultPanelOpen=()=>dialog.open&&['finished','result-scores'].includes(dialog.dataset.panel);
 const resultForAction=(button,g)=>resultPanelOpen()&&dialog.contains(button)?resultDialog?.game:g;
+const nextAutomaticResult=context=>resultNotice.next(currentGame(),previousResult(),context,{linkedDevice:screen==='room'&&room?.linkedDevice});
 function scheduleResultPresentation(delay=0){
- const context=resultContext(),visible=['game','room','direct'].includes(screen),g=visible?resultNotice.next(currentGame(),previousResult(),context):null;
+ const context=resultContext(),visible=['game','room','direct'].includes(screen),g=visible?nextAutomaticResult(context):null;
  if(!g||busy){if(resultPending)clearTimeout(resultPending.timer);resultPending=null;return;}
  const key=resultNotice.key(g,context);if(resultPending?.key===key)return;
  if(resultPending)clearTimeout(resultPending.timer);resultPending=null;
@@ -567,7 +583,7 @@ function scheduleResultPresentation(delay=0){
  task.timer=setTimeout(()=>{
   if(resultPending!==task)return;resultPending=null;
   if(!['game','room','direct'].includes(screen)||resultContext()!==context||blocked())return;
-  const latest=resultNotice.next(currentGame(),previousResult(),context);
+  const latest=nextAutomaticResult(context);
   if(latest&&resultNotice.key(latest,context)===key)showResults(latest);
  },Math.max(120,delay));
 }
@@ -704,8 +720,8 @@ function syncNotificationContext(){
  const game=directMode?direct.snapshot?.game:['room','home'].includes(screen)?roomState?.game:null;
  const pid=directMode?direct.pid:game?.players.findIndex(player=>player.id===room?.playerId);
  notifications.setRooms(roomBook.entries());
- const access=room&&roomBook.get(room.code)?.summary?.access;
- notifications.setContext(!directMode&&!roomAccessDenied&&!['missing','denied'].includes(access)&&['room','home'].includes(screen)?room:null,game,pid,!directMode||direct.ready);
+ const access=room&&savedRoomAccess(room.code)?.summary?.access;
+ notifications.setContext(!directMode&&!room?.linkedDevice&&!roomAccessDenied&&!['missing','denied'].includes(access)&&['room','home'].includes(screen)?room:null,game,pid,!directMode||direct.ready);
 }
 function openNotificationGame(value){
  if(value.mode==='room'){
@@ -898,7 +914,67 @@ function startSolo(force=false){if(!force){nextSoloBoard=readBoardChoice();nextS
 function setupLocal(){const previous=local?.mode==='local'&&local.status==='finished'?local.players.map(p=>p.name):[],count=previous.length||2;openModal('Alle an einem Handy.',`<p>Ihr spielt reihum mit demselben Wurf. Nach jedem Zug gebt ihr das Handy weiter. Funktioniert auch offline.</p><form data-form="local"><label for="player-count">Wie viele seid ihr?</label><select id="player-count" class="outline-btn" style="width:100%">${[2,3,4,5,6].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n} Personen</option>`).join('')}</select><div id="name-fields">${localNames(count,previous)}</div>${boardPicker(prefs.boardId)}${hiddenSetup(!!previous.length&&!!local.hiddenScores)}${mineSetupHtml(!!previous.length&&minesEnabled(local))}${bonusSetupHtml(!!previous.length&&bonusFieldsEnabled(local),{treasureHunt:true})}${variantSetupHTML(previous.length?local:null,{players:count})}<button class="primary" type="submit">${icon('dice')}Gemeinsam starten</button></form>`);}
 function localNames(count,names=[]){return Array.from({length:count},(_,i)=>`<label for="name-${i}">Person ${i+1}</label><input id="name-${i}" name="name-${i}" maxlength="24" value="${esc(names[i]||(i===0?'Du':'Person '+(i+1)))}" required autocomplete="off">`).join('');}
 function together(){openModal('Am besten gemeinsam.',`<p>Wählt, wie ihr euer Farbfeld teilen möchtet.</p><button class="mode-option" data-action="room-setup"><span>⌘</span><span><strong>Internet – Spielraum</strong><small>2–6 Personen · Server synchronisiert die Partie</small></span><span class="option-arrow">→</span></button><button class="mode-option" data-action="direct-entry"><span>⌁</span><span><strong>Offline – mehrere Handys</strong><small>2–6 Personen · WLAN/Hotspot · jedes Handy einmal koppeln</small></span><span class="option-arrow">→</span></button><button class="mode-option" data-action="local-setup"><span>☏</span><span><strong>Ein Handy weitergeben</strong><small>2–6 Personen · komplett offline spielbar</small></span><span class="option-arrow">→</span></button><div class="info-box">Beim Direktmodus spielt jede Person am eigenen Handy. Internet wird nur für die optionale Raumcode-Kopplung gebraucht. Bluetooth ist dafür nicht nötig.</div>`);}
-function roomSetup(){openModal('Internet – Spielraum',`<p>Mehrere Räume, mehrere Partien parallel. Deine Raumzugänge bleiben auf diesem Gerät gespeichert.</p><p class="caption">Der Gastgeber wählt Spielbrett, Luftangriff, Schatzsuche und Varianten vor dem Start im Raum.</p><button class="text-btn" data-action="manage-rooms">Gespeicherte Räume öffnen</button><label for="room-name">Dein Name</label><input id="room-name" maxlength="24" placeholder="z. B. Robin" value="${esc(prefs.name||'')}" autocomplete="given-name"><label for="room-title-create">Name des Spielraums (optional)</label><input id="room-title-create" maxlength="48" placeholder="z. B. Sonntagsrunde" autocomplete="off"><p class="input-help">Nur beim Erstellen · bis zu 48 Zeichen. Beigetreten wird weiterhin mit dem Raumcode.</p><button class="primary" data-action="create-room" ${busy?'disabled':''}>${icon('users')}Spielraum erstellen</button><div style="text-align:center;font-size:10px;color:#8e977f;margin-top:18px">ODER EINEM SPIEL BEITRETEN</div><label for="room-code">Raumcode</label><input id="room-code" class="code-input" maxlength="8" placeholder="8 Zeichen" value="${esc(new URL(location.href).searchParams.get('room')||room?.code||'')}" autocomplete="off"><button class="outline-btn" data-action="join-room" ${busy?'disabled':''}>Beitreten ${icon('arrow')}</button><div class="info-box">Teile den Farbfeld-Link und den Raumcode. Farbfeld benötigt keinen Account. Für diesen Spielraum brauchen alle Internet.</div>`);}
+function deviceLinkChanged(){
+ const currentAccess=room?.linkedDevice?savedRoomAccess(room.code):null;
+ if(room?.linkedDevice&&(currentAccess?.token!==room.token||currentAccess.playerId!==room.playerId)){
+  const disconnected=room;
+  roomEpoch++;room=null;roomState=null;roomPoller.stop();roomConnection.clear();roomAccessDenied=false;networkError='';roomAnnounced='';
+  roomDrafts.clear(disconnected.code+':'+disconnected.playerId);roomSnapshots.delete(disconnected.code+':'+disconnected.playerId);
+  if(screen==='room'){busy=false;screen='home';resetSelection();render();toast('Der Zugang vom anderen Gerät ist nicht mehr verfügbar.');}
+ }
+ refreshSavedRooms();roomPoller.refresh();
+ if(dialog.open&&dialog.dataset.panel==='device-link'&&!deviceFormBusy&&!document.activeElement?.matches('#device-link-name,#device-link-code,#device-rename'))deviceLinkPanel();
+}
+async function refreshDeviceLink(){
+ if(diagnosticApp||deviceFormBusy||!deviceLink.local||document.hidden||navigator.onLine===false)return;
+ await deviceLink.refresh();
+ if(deviceLink.state?.joined&&!deviceSyncPending){
+  deviceSyncPending=deviceLink.publishRooms(roomBook.entries()).catch(()=>{}).finally(()=>{deviceSyncPending=null;});
+ }
+}
+function deviceLinkPanel(prefill=''){
+ if(diagnosticApp)return;
+ const local=deviceLink.local,state=deviceLink.state,invite=deviceLink.invite;
+ if(!local){
+  const intro='<p>Verbinde zwei eigene Geräte, um gespeicherte Internet-Spielräume auf beiden Geräten als dieselbe Person zu öffnen. Kein Konto nötig. Offline-Partien bleiben auf ihrem Gerät.</p>';
+  openModal('Geräte verbinden',intro+`<form class="device-link-form" data-form="device-enroll"><label for="device-link-name">Name dieses Geräts</label><input id="device-link-name" name="name" maxlength="24" autocomplete="off" placeholder="z. B. Mein Handy" required>${prefill?'':'<button type="submit" class="primary" data-device-action="create">Gerätecode erstellen</button>'}<label for="device-link-code">Code vom anderen Gerät</label><input id="device-link-code" name="code" value="${esc(prefill?formatDeviceCode(prefill):'')}" maxlength="30" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="20 Zeichen"><button type="submit" class="${prefill?'primary':'outline-btn'}" data-device-action="join">Mit Code verbinden</button></form>`,'device-link');
+  return;
+ }
+ if(!state?.joined){
+  const link=invite?location.origin+'/play#geraet='+invite:'';
+  const qr=link?qrSvg(link):'';
+  const timing=state?.inviteExpires?'<p class="caption">Gültig bis '+new Date(state.inviteExpires).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' Uhr. Der Code funktioniert einmal.</p>':'';
+  openModal('Geräte verbinden',`<div class="device-link-card"><strong>${state?'Warte auf dein anderes Gerät':'Verbindung wird geprüft'}</strong>${invite?`<p>Scanne den QR-Code mit der Kamera deines anderen Geräts. Alternativ gib dort unter „Geräte verbinden“ diesen Code ein.</p><div class="device-link-qr" aria-hidden="true">${qr}</div><output class="device-link-code" aria-label="Gerätecode">${esc(formatDeviceCode(invite))}</output>${timing}<button type="button" class="outline-btn" data-action="device-link-copy">Code kopieren</button>`:`<p>Der Code wird nicht dauerhaft aufbewahrt. Wenn du ihn nicht mehr hast, brich ab und erstelle einen neuen.</p>${timing}`}</div><div class="device-link-actions"><button type="button" class="text-btn" data-action="device-link-refresh">Status prüfen</button><button type="button" class="text-btn" data-action="device-link-revoke">Einladung abbrechen</button></div>`,'device-link');
+  return;
+ }
+ const grants=accessibleRooms().filter(item=>item.linkedDevice&&!['missing','denied'].includes(item.summary?.access));
+ openModal('Geräte verbunden',`<div class="device-link-card"><strong>Verbunden mit ${esc(state.peerName||'deinem anderen Gerät')}</strong><p>Gespeicherte Internet-Spielräume werden in beide Richtungen verfügbar. Offline-Partien und lokale Einstellungen bleiben getrennt.</p></div><form class="device-link-form" data-form="device-rename"><label for="device-rename">Name dieses Geräts</label><input id="device-rename" name="name" required maxlength="24" value="${esc(state.ownName)}" autocomplete="off"><button type="submit" class="outline-btn">Namen speichern</button></form><section class="device-link-rooms"><h3>Räume vom anderen Gerät</h3>${grants.length?grants.map(item=>`<button type="button" class="outline-btn" data-action="device-link-open-room" data-code="${item.code}">${esc(item.roomName||'Spielraum '+item.code)} ${icon('arrow')}</button>`).join(''):'<p>Neue gemeinsame Raumzugänge erscheinen hier und unter „Gespeicherte Partien“.</p>'}</section><div class="device-link-actions"><button type="button" class="text-btn" data-action="device-link-refresh">Aktualisieren</button><button type="button" class="text-btn" data-action="device-link-revoke">Geräte trennen</button></div>`,'device-link');
+}
+function confirmDeviceRevocation(){
+ openModal(deviceLink.state?.joined?'Geräte trennen?':'Einladung abbrechen?','<p>Beide Geräte verlieren ihre verknüpften Zugänge. Die eigenen Raumzugänge und laufenden Partien bleiben erhalten.</p><div class="device-link-actions"><button type="button" class="primary" data-action="device-link-confirm-revoke">Verbindung aufheben</button><button type="button" class="outline-btn" data-action="device-link">Zurück</button></div>','device-revoke');
+}
+async function deviceFormAction(button,run,message){
+ if(deviceFormBusy)return;
+ deviceFormBusy=true;button.disabled=true;
+ try{
+  await run();
+  if(message)toast(message);
+  if(dialog.open&&['device-link','device-revoke'].includes(dialog.dataset.panel))deviceLinkPanel();
+ }catch(error){
+  toast(error.message);
+  if(dialog.open&&dialog.dataset.panel==='device-link'&&deviceLink.local&&!deviceLink.state)deviceLinkPanel();
+  else if(button.isConnected)button.disabled=false;
+ }finally{deviceFormBusy=false;refreshDeviceLink().catch(()=>{});}
+}
+async function submitDeviceForm(event){
+ const form=event.target,button=event.submitter||form.querySelector('[data-device-action="join"]'),fields=new FormData(form),name=fields.get('name');
+ if(!button)return;
+ if(form.dataset.form==='device-rename'){await deviceFormAction(button,()=>deviceLink.rename(name),'Gerätename gespeichert.');return;}
+ const code=fields.get('code'),create=button.dataset.deviceAction==='create'&&!code?.trim();
+ if(!create&&!normalizeDeviceCode(code)){toast('Bitte gib den 20-stelligen Gerätecode ein.');form.querySelector('#device-link-code')?.focus();return;}
+ await deviceFormAction(button,()=>create?deviceLink.create(name):deviceLink.join(name,code),create?'Gerätecode erstellt.':'Geräte verbunden.');
+}
+function roomSetup(){openModal('Internet – Spielraum',`<p>Mehrere Räume, mehrere Partien parallel. Deine Raumzugänge bleiben auf diesem Gerät gespeichert.</p><p class="caption">Der Gastgeber wählt Spielbrett, Luftangriff, Schatzsuche und Varianten vor dem Start im Raum.</p><button class="text-btn" data-action="manage-rooms">Gespeicherte Räume öffnen</button><button class="text-btn" data-action="device-link">Meine Geräte verbinden</button><label for="room-name">Dein Name</label><input id="room-name" maxlength="24" placeholder="z. B. Robin" value="${esc(prefs.name||'')}" autocomplete="given-name"><label for="room-title-create">Name des Spielraums (optional)</label><input id="room-title-create" maxlength="48" placeholder="z. B. Sonntagsrunde" autocomplete="off"><p class="input-help">Nur beim Erstellen · bis zu 48 Zeichen. Beigetreten wird weiterhin mit dem Raumcode.</p><button class="primary" data-action="create-room" ${busy?'disabled':''}>${icon('users')}Spielraum erstellen</button><div style="text-align:center;font-size:10px;color:#8e977f;margin-top:18px">ODER EINEM SPIEL BEITRETEN</div><label for="room-code">Raumcode</label><input id="room-code" class="code-input" maxlength="8" placeholder="8 Zeichen" value="${esc(new URL(location.href).searchParams.get('room')||room?.code||'')}" autocomplete="off"><button class="outline-btn" data-action="join-room" ${busy?'disabled':''}>Beitreten ${icon('arrow')}</button><div class="info-box">Teile den Farbfeld-Link und den Raumcode. Farbfeld benötigt keinen Account. Für diesen Spielraum brauchen alle Internet.</div>`);}
 function renameRoom(){
  if(screen!=='room'||!roomState||roomState.hostId!==room.playerId)return;
  openModal('Euer Raumname.', '<form data-form="room-title"><p>Alle im Raum sehen denselben Namen. Der Raumcode <strong>'+esc(room.code)+'</strong> und die laufende Partie bleiben erhalten.</p><label for="room-title">Name des Spielraums</label><input id="room-title" maxlength="48" value="'+esc(roomState.roomName||'')+'" placeholder="z. B. Sonntagsrunde" autocomplete="off"><p class="input-help">Bis zu 48 Zeichen. Leer lassen, um den Standardnamen zu verwenden.</p><button class="primary" type="submit">Namen speichern</button><button class="outline-btn" type="button" data-action="close-modal">Abbrechen</button></form>','room-title');
@@ -1042,6 +1118,7 @@ function settingsReleaseNotes(open){
 function settings(diagnosticsOpen=dialog.dataset.panel==='settings'&&dialog.querySelector('#settings-diagnostics')?.open,releaseNotesOpen=dialog.dataset.panel==='settings'&&dialog.querySelector('#settings-release-notes')?.open){
   openModal('Ganz dein Spiel.',`${currentGame()?.mode==='computer'&&local.status==='playing'?'<div class="settings-row"><span>Computer-Stärke<small>'+computerLevel(local).label+'</small></span><button class="text-btn" data-action="computer-level">Ändern →</button></div>':''}${themeOptions()}<div class="settings-row"><span>Farbmuster anzeigen<br><small style="color:#8d967f">Zusätzliche Symbole auf den Kästchen</small></span><button class="toggle ${prefs.patterns?'on':''}" role="switch" aria-label="Farbmuster anzeigen" aria-checked="${prefs.patterns}" data-action="toggle-patterns"></button></div><div class="settings-row"><span>Vibration beim Antippen</span><button class="toggle ${prefs.haptics?'on':''}" role="switch" aria-label="Vibration" aria-checked="${prefs.haptics}" data-action="toggle-haptics"></button></div>
   <div class="settings-row"><span>Profil & Statistik<small>Mit anderen · Computer · Solo</small></span><button class="text-btn" data-action="profile">Ansehen →</button></div><div class="settings-row notification-entry"><span>Benachrichtigungen<small>Dein Zug · Spielende · Revanche · ${notifications.state.enabled&&notifications.permission==='granted'?'Aktiviert':'Ausgeschaltet'}</small></span><button class="text-btn" data-action="notification-settings">Einrichten →</button></div>
+  ${diagnosticApp?'':'<div class="settings-row"><span>Geräte verbinden<small>Internet-Partien am anderen Gerät fortsetzen</small></span><button class="text-btn" data-action="device-link">Öffnen →</button></div>'}
   <div class="settings-row"><span>App-Version</span><button class="version-value" data-action="version-tap">${APP_VERSION}</button></div><div class="install-status ${offlineReady?'ready':'pending'}"><strong>${pwaInfo.recovery?'Neue App-Adresse öffnen':pwaInfo.status==='error'?'Update nicht möglich':offlineReady?'Offline bereit ✓':pwaInfo.status==='checking'?'Offline wird vorbereitet …':pwaInfo.status==='update'?'Neue Version bereit':'Offline prüfen'}</strong><p>${esc(pwaInfo.message)}</p></div><button class="outline-btn" data-action="offline-check">Auf Updates prüfen</button><p class="update-help">Mit Internet prüfen, dann gegebenenfalls „Aktualisieren“ wählen. Die App bleibt installiert und deine bestätigten Züge bleiben gespeichert. Offline nutzt du die zuletzt geladene Version.</p>
   ${pwaInfo.status==='update'?'<button class="primary" data-action="reload-app">Aktualisieren</button>':''}
   ${settingsReleaseNotes(releaseNotesOpen)}
@@ -1158,8 +1235,8 @@ async function sendRoomAction(action,extra){
  }
 }
 async function roomAction(action,extra={}){
-  if(busy)return false;busy=true;render();let success=false;
-  try{const next=await sendRoomAction(action,extra);networkError='';roomConnection.acknowledge(room.code);roomPollFailures=0;roomState=next;noteRoomProgress(next.game);rememberRoomName(next);reactionOverlay.receiveRoom([],room.code+':'+(next.game?.gameId||'')+':'+room.playerId);if(!['rename','mine'].includes(action)){resetSelection();inspectPid=null;}recordRoomResults(next);success=true;}
+  if(busy)return false;busy=true;render();let success=false;const epoch=roomEpoch;
+  try{const next=await sendRoomAction(action,extra);if(epoch!==roomEpoch)return false;networkError='';roomConnection.acknowledge(room.code);roomPollFailures=0;roomState=next;noteRoomProgress(next.game);rememberRoomName(next);reactionOverlay.receiveRoom([],room.code+':'+(next.game?.gameId||'')+':'+room.playerId);if(!['rename','mine'].includes(action)){resetSelection();inspectPid=null;}recordRoomResults(next);success=true;}
   catch(error){toast(error.message);}
   finally{busy=false;if(!success)await pollRoom();render(action!=='rename'&&action!=='mine');}
   return success;
@@ -1192,7 +1269,7 @@ async function pollRoom(){
   if(dialog.open&&dialog.dataset.panel==='skip'&&!data.canSkip)closeModal();
  }catch(error){
   if(!current())return;roomConnection.fail(session.code);roomPollFailures++;
-  if(error.status===403||error.status===404){roomAccessDenied=true;roomState=null;roomBook.update(session.code,session.token,{access:error.status===404?'missing':'denied'});networkError=error.status===404?'Dieser Raum wurde nicht gefunden. Bitte prüfe den Raumcode.':'Dein Zugang zu diesem Raum ist nicht mehr gültig. Du kannst mit dem Raumcode erneut beitreten.';render();return;}
+  if(error.status===403||error.status===404){roomAccessDenied=true;roomState=null;updateRoomAccess(session.code,session.token,{access:error.status===404?'missing':'denied'});networkError=error.status===404?'Dieser Raum wurde nicht gefunden. Bitte prüfe den Raumcode.':'Dein Zugang zu diesem Raum ist nicht mehr gültig. Du kannst mit dem Raumcode erneut beitreten.';render();return;}
   const text=navigator.onLine?'Verbindung wird wiederhergestellt. Bestätigte Züge bleiben gespeichert.':'Du bist offline. Für den Spielraum brauchst du Internet.';
   if(networkError!==text){networkError=text;render();}else refreshRoomIndicators();
  }finally{polling=false;roomPoller.refresh();}
@@ -1274,7 +1351,7 @@ document.addEventListener('input',event=>{if(event.target.id==='room-list-search
 document.addEventListener('click',event=>{if(!event.target.closest('[data-action="version-tap"]'))versionTaps.reset();},true);
 const demoViewActions=new Set(['close-modal','view-player','my-board','go-to-board','scores','zoom-in','zoom-out','board-fit','battle-fit','battle-zoom-in','battle-zoom-out','battle-own','result-compare','result-details','result-open','variant-help','bonus-help','mine-help']);
 document.addEventListener('click',async event=>{const btn=event.target.closest('[data-action]');if(!btn||btn.disabled)return;const action=btn.dataset.action,g=currentGame();if(gameDemo&&!demoViewActions.has(action))return;if(btn.classList.contains('feature-help')&&btn.closest('summary'))event.preventDefault();if(action==='version-tap'){if(!prefs.reactionsUnlocked&&versionTaps.tap(performance.now())){prefs.reactionsUnlocked=true;persist(PREFKEY,prefs);toast('Emoji-Reaktionen freigeschaltet ☺');render();}return;}try{if(await directUi.handle(action,btn))return;switch(action){
-case 'home':rememberRoomDraft();screen='home';inspectPid=null;handover=false;resetSelection();render();window.scrollTo(0,0);if(roomBook.entries().length)pollRoom();break;
+case 'home':rememberRoomDraft();screen='home';inspectPid=null;handover=false;resetSelection();render();window.scrollTo(0,0);if(accessibleRooms().length)pollRoom();break;
 case 'close-modal':closeModal();break;
 case 'solo':setupSolo();break;
 case 'start-solo':startSolo();break;
@@ -1302,6 +1379,12 @@ case 'rules':showTutorial();break;
 case 'rules-detail':rules();break;
 case 'about':rules();break;
 case 'settings':settings();break;
+case 'device-link':deviceLinkPanel();refreshDeviceLink().catch(()=>{});break;
+case 'device-link-refresh':await refreshDeviceLink();if(dialog.open&&dialog.dataset.panel==='device-link')deviceLinkPanel();break;
+case 'device-link-revoke':if(!deviceFormBusy)confirmDeviceRevocation();break;
+case 'device-link-confirm-revoke':await deviceFormAction(btn,()=>deviceLink.revoke(),'Geräteverbindung aufgehoben.');break;
+case 'device-link-copy':if(deviceLink.invite)await copy(formatDeviceCode(deviceLink.invite));break;
+case 'device-link-open-room':await openSavedRoom(btn.dataset.code);break;
 case 'release-details':settings(undefined,true);dialog.querySelector('#settings-release-notes summary')?.focus();break;
 case 'animation-preview':showAnimationPreview();break;
 case 'animation-game':showAnimationGame($('#animation-preview-choice')?.value);break;
@@ -1427,27 +1510,38 @@ case 'history':resultHistory(btn.dataset.category,btn.dataset.gameId,Number(btn.
 case 'history-result':showHistoryResult(btn.dataset.gameId,btn.dataset.category);break;
 case 'export':exportData();break;
 case 'import':$('#import-file')?.click();break;
-case 'create-room':case 'join-room':{if(busy)break;const name=$('#room-name').value.trim(),code=$('#room-code').value.trim().toUpperCase();if(!name){toast('Bitte gib deinen Namen ein.');$('#room-name').focus();break;}if(action==='join-room'&&!/^[A-Z2-9]{8}$/.test(code)){toast('Bitte gib den 8-stelligen Raumcode ein.');break;}busy=true;btn.disabled=true;btn.textContent='Verbindet …';try{if(roomBook.entries().length>=MAX_SAVED_ROOMS&&(action==='create-room'||!roomBook.get(code)))throw Error('Auf diesem Gerät sind bereits 50 Räume gespeichert. Entferne zuerst einen alten Zugang.');const data=await api(action==='create-room'?'create':'join',{name,...(action==='join-room'?{code}:{roomName:$('#room-title-create').value})},action==='join-room'?roomBook.get(code):null);rememberRoomDraft();roomEpoch++;room={code:data.code,token:data.token,playerId:data.playerId,roomName:data.roomName||''};if(!roomBook.save(room,{activate:true,opened:true}))toast('Der Raumzugang konnte nicht dauerhaft gespeichert werden.');rememberRoomSnapshot(data);prefs.name=name;persist(PREFKEY,prefs);roomState=data;roomConnection.acknowledge(room.code);roomPollFailures=0;noteRoomProgress(data.game);roomAccessDenied=false;roomAnnounced=room.token;screen='room';networkError='';closeModal();resetSelection();render(true);window.scrollTo(0,0);}catch(e){toast(e.message);btn.disabled=false;btn.textContent=action==='create-room'?'Spielraum erstellen':'Beitreten';}finally{busy=false;if(screen==='room'){render();pollRoom();}}break;}
+case 'create-room':case 'join-room':{if(busy)break;const name=$('#room-name').value.trim(),code=$('#room-code').value.trim().toUpperCase();if(!name){toast('Bitte gib deinen Namen ein.');$('#room-name').focus();break;}if(action==='join-room'&&!/^[A-Z2-9]{8}$/.test(code)){toast('Bitte gib den 8-stelligen Raumcode ein.');break;}if(action==='join-room'&&savedRoomAccess(code)?.linkedDevice){await openSavedRoom(code);break;}busy=true;btn.disabled=true;btn.textContent='Verbindet …';try{if(roomBook.entries().length>=MAX_SAVED_ROOMS&&(action==='create-room'||!roomBook.get(code)))throw Error('Auf diesem Gerät sind bereits 50 Räume gespeichert. Entferne zuerst einen alten Zugang.');const data=await api(action==='create-room'?'create':'join',{name,...(action==='join-room'?{code}:{roomName:$('#room-title-create').value})},action==='join-room'?roomBook.get(code):null);rememberRoomDraft();roomEpoch++;room={code:data.code,token:data.token,playerId:data.playerId,roomName:data.roomName||''};if(!roomBook.save(room,{activate:true,opened:true}))toast('Der Raumzugang konnte nicht dauerhaft gespeichert werden.');rememberRoomSnapshot(data);prefs.name=name;persist(PREFKEY,prefs);roomState=data;roomConnection.acknowledge(room.code);roomPollFailures=0;noteRoomProgress(data.game);roomAccessDenied=false;roomAnnounced=room.token;screen='room';networkError='';closeModal();resetSelection();render(true);window.scrollTo(0,0);}catch(e){toast(e.message);btn.disabled=false;btn.textContent=action==='create-room'?'Spielraum erstellen':'Beitreten';}finally{busy=false;if(screen==='room'){render();pollRoom();}refreshDeviceLink().catch(()=>{});}break;}
 case 'refresh-room':btn.disabled=true;await pollRoom();if(btn.isConnected)btn.disabled=false;break;
 case 'reconnect':if(room)await openSavedRoom(room.code);break;
 case 'copy-code':await copy(room.code);break;
 case 'share-room':await share(`Spiel mit mir Farbfeld!${roomState?.roomName?' '+roomState.roomName:room.roomName?' '+room.roomName:''}\nRaumcode: ${room.code}\n${location.origin}/play?room=${room.code}\nFarbfeld benötigt keinen Account. Für diesen Internet-Spielraum brauchst du Internet.`);break;
 case 'start-room':await roomAction('start');break;
 case 'forget-room':if(room)requestForgetRoom(room.code);break;
-case 'confirm-forget-room':{const code=btn.dataset.code||room?.code;if(!code)break;const removed=roomBook.get(code);if(removed)roomDrafts.clear(code+':'+removed.playerId);for(const key of roomSnapshots.keys())if(key.startsWith(code+':'))roomSnapshots.delete(key);if(!roomBook.remove(code))toast('Der Zugang konnte auf diesem Gerät nicht dauerhaft entfernt werden.');if(room?.code===code){roomEpoch++;room=null;roomState=null;roomConnection.clear();roomAccessDenied=false;networkError='';resetSelection();}screen='home';closeModal();render();pollRoom();break;}
+case 'confirm-forget-room':{const code=btn.dataset.code||room?.code;if(!code)break;const removed=savedRoomAccess(code);if(removed)roomDrafts.clear(code+':'+removed.playerId);for(const key of roomSnapshots.keys())if(key.startsWith(code+':'))roomSnapshots.delete(key);if(removed?.linkedDevice)deviceLink.hide(code);else if(!roomBook.remove(code))toast('Der Zugang konnte auf diesem Gerät nicht dauerhaft entfernt werden.');if(room?.code===code){roomEpoch++;room=null;roomState=null;roomConnection.clear();roomAccessDenied=false;networkError='';resetSelection();}screen='home';closeModal();render();pollRoom();break;}
 case 'host-skip':{if(screen!=='room'||roomState?.hostId!==room?.playerId||!roomState?.canSkip)break;const missing=g.players.map((p,i)=>({p,i})).filter(({i})=>!g.submitted.includes(i)&&(i===g.active||g.submitted.includes(g.active)));openModal('Eine Person überspringen.',`<p>Seit mindestens 24 Stunden gab es keine Spielaktion. Als Raumersteller kannst du einen fehlenden Zug als „Passen“ werten. Danach beginnt die Wartezeit erneut.</p>${missing.map(({p,i})=>`<button class="outline-btn" data-action="skip-person" data-i="${i}">${esc(p.name)} passt diesen Wurf</button>`).join('')}`,'skip');break;}
 case 'skip-person':if(roomState?.hostId!==room?.playerId||!roomState?.canSkip)break;closeModal();await roomAction('skip',{pid:Number(btn.dataset.i)});break;
 }}catch(e){toast(e.message||'Das hat nicht geklappt. Bitte versuche es erneut.');}});
 document.addEventListener('change',async e=>{if(gameDemo)return;if(['mine-column','mine-row'].includes(e.target.id)){const col=$('#mine-column')?.value,row=$('#mine-row')?.value;if(col!==''&&row!=='')selectMineTarget(Number(row)*15+Number(col));return;}if(e.target.id==='computer-difficulty'){const level=COMPUTER_LEVELS.find(item=>item.id===e.target.value);if(level&&$('#computer-difficulty-help'))$('#computer-difficulty-help').textContent=level.description;return;}if(e.target.matches('[data-board-choice]')){const description=e.target.closest('.board-picker')?.querySelector('.board-choice-description');if(description)description.textContent=BOARDS.find(b=>b.id===e.target.value)?.description||'';const context=e.target.dataset.boardChoice;if(context==='room')await roomAction('options',{boardId:e.target.value});else if(context==='direct')directAction('options',{boardId:e.target.value});return;}if(e.target.id==='player-count'){const ship=$('#variant-battleship');if(ship){ship.disabled=Number(e.target.value)!==2;if(ship.disabled)ship.checked=false;}const previous=Array.from($('#name-fields').querySelectorAll('input')).map(el=>el.value);$('#name-fields').innerHTML=localNames(Number(e.target.value));$('#name-fields').querySelectorAll('input').forEach((el,i)=>{if(previous[i])el.value=previous[i];});}if(e.target.id==='import-file'){const file=e.target.files?.[0];if(!file)return;try{if(file.size>10e6)throw Error('Die Datei ist zu groß.');const data=JSON.parse(await file.text());if(data.format!=='farbfeld-backup'||data.version!==1||!validGame(data.game)||!Array.isArray(data.history)||data.statistics!==undefined&&!validStats(data.statistics))throw Error('Das ist kein gültiger Farbfeld-Spielstand.');const imported=JSON.stringify(data);openModal('Spielstand wiederherstellen?',`<p>Die lokale Partie und Ergebnisliste werden durch den gewählten Export ersetzt. Statistiken werden ohne doppelte Partien zusammengeführt.</p><button class="primary" data-action="confirm-import">Wiederherstellen</button><button class="outline-btn" data-action="close-modal">Abbrechen</button>`);dialog.querySelector('[data-action="confirm-import"]').addEventListener('click',()=>{const d=JSON.parse(imported);local=d.game;history=d.history.filter(h=>Number.isFinite(h.score)&&typeof h.date==='string'&&Array.isArray(h.players)&&Number.isInteger(h.rounds)).slice(0,100);statistics=mergeStats(mergeStats(statistics,d.statistics?.games||[]),history);persist(STATSKEY,statistics);if(typeof d.prefs?.name==='string')prefs.name=d.prefs.name.slice(0,24);prefs.patterns=!!d.prefs?.patterns;prefs.haptics=d.prefs?.haptics!==false;prefs.theme=THEMES.some(theme=>theme.id===d.prefs?.theme)?d.prefs.theme:'classic';if(validComputerDifficulty(d.prefs?.computerDifficulty))prefs.computerDifficulty=d.prefs.computerDifficulty;applyTheme();saveLocal();persist(HISTORYKEY,history);persist(PREFKEY,prefs);screen='home';closeModal();render();toast('Dein Spielstand ist wiederhergestellt.');},{once:true});}catch(err){toast(err.message||'Die Datei konnte nicht gelesen werden.');}}});
-document.addEventListener('submit',async event=>{if(gameDemo)return;const form=event.target;if(form.dataset.form==='room-title'){event.preventDefault();if(busy)return;const submit=form.querySelector('[type=submit]');submit.disabled=true;const saved=await roomAction('rename',{roomName:form.querySelector('#room-title').value});if(saved){closeModal();toast('Raumname gespeichert.');}else submit.disabled=false;return;}if(form.dataset.form==='local'){event.preventDefault();const names=Array.from(form.querySelectorAll('#name-fields input')).map(el=>el.value.trim()).filter(Boolean);if(names.length<2)return;const boardId=readBoardChoice();rememberBoard(boardId);local=createGame(names,'local',[],{hiddenScores:!!$('#hidden-scores')?.checked,boardId,bonusFields:$('#bonus-fields')?.checked===true,mines:$('#mine-enabled')?.checked===true,variants:readVariantOptions(document)});fleetShip=4;hiddenMineSlot=0;battleMapOpen=false;objectivesOpen=false;hiddenMinePanelOpen=false;local.gameId=newId();viewPid=0;inspectPid=null;handover=true;screen='game';resetSelection();saveLocal();closeModal();render(true);window.scrollTo(0,0);}});
+document.addEventListener('submit',async event=>{if(gameDemo)return;const form=event.target;if(!diagnosticApp&&['device-enroll','device-rename'].includes(form.dataset.form)){event.preventDefault();await submitDeviceForm(event);return;}if(form.dataset.form==='room-title'){event.preventDefault();if(busy)return;const submit=form.querySelector('[type=submit]');submit.disabled=true;const saved=await roomAction('rename',{roomName:form.querySelector('#room-title').value});if(saved){closeModal();toast('Raumname gespeichert.');}else submit.disabled=false;return;}if(form.dataset.form==='local'){event.preventDefault();const names=Array.from(form.querySelectorAll('#name-fields input')).map(el=>el.value.trim()).filter(Boolean);if(names.length<2)return;const boardId=readBoardChoice();rememberBoard(boardId);local=createGame(names,'local',[],{hiddenScores:!!$('#hidden-scores')?.checked,boardId,bonusFields:$('#bonus-fields')?.checked===true,mines:$('#mine-enabled')?.checked===true,variants:readVariantOptions(document)});fleetShip=4;hiddenMineSlot=0;battleMapOpen=false;objectivesOpen=false;hiddenMinePanelOpen=false;local.gameId=newId();viewPid=0;inspectPid=null;handover=true;screen='game';resetSelection();saveLocal();closeModal();render(true);window.scrollTo(0,0);}});
 if(gameDemo)import('./animation-review.js').then(({createAnimationReview})=>startAnimationGame(createAnimationReview));
 else if(onlineDiagnose){
  app.innerHTML='<main class="loading">'+logo()+'<h1>Farbfeld-Diagnose</h1><button type="button" class="outline-btn" data-action="animation-preview">Animationen testen</button><a href="/play">Zum Spiel</a></main>';
  showAnimationPreview();
 }
 else{
-window.addEventListener('online',()=>{if(['room','home'].includes(screen)&&room)pollRoom();});window.addEventListener('offline',()=>{if(['room','home'].includes(screen)&&room){roomConnection.fail(room.code);roomPoller.stop();networkError='Du bist offline. Für den Spielraum brauchst du Internet.';render();}else if(screen==='direct')toast(direct.ready?'Internet getrennt. Eure Direktpartie läuft im WLAN/Hotspot weiter.':'Kein Internet. Die QR-Kopplung bleibt im gemeinsamen WLAN/Hotspot möglich.');else toast('Du bist offline. Deine lokale Partie läuft weiter.');});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='room')roomAnnounced='';syncNotificationContext();notifications.visibility();roomPoller.refresh();if(!document.hidden&&['room','home'].includes(screen)&&roomBook.entries().length){refreshRoomIndicators();pollRoom();}scheduleComputer();});
+window.addEventListener('online',()=>{
+ if(screen==='room'&&room)pollRoom();
+ refreshDeviceLink().catch(()=>{}).finally(()=>{
+  if(screen==='home'){refreshSavedRooms();pollSavedRooms();roomPoller.refresh();}
+ });
+});
+window.addEventListener('offline',()=>{
+ if(screen==='home'&&accessibleRooms().length){roomPoller.stop();refreshSavedRooms();}
+ else if(screen==='room'&&room){roomConnection.fail(room.code);roomPoller.stop();networkError='Du bist offline. Für den Spielraum brauchst du Internet.';render();}
+ else if(screen==='direct')toast(direct.ready?'Internet getrennt. Eure Direktpartie läuft im WLAN/Hotspot weiter.':'Kein Internet. Die QR-Kopplung bleibt im gemeinsamen WLAN/Hotspot möglich.');
+ else toast('Du bist offline. Deine lokale Partie läuft weiter.');
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='room')roomAnnounced='';syncNotificationContext();notifications.visibility();roomPoller.refresh();if(!document.hidden)refreshDeviceLink().catch(()=>{});if(!document.hidden&&['room','home'].includes(screen)&&accessibleRooms().length){refreshRoomIndicators();pollRoom();}scheduleComputer();});
 window.addEventListener('pagehide',()=>{roomPoller.stop();if(notifications.state.enabled&&notifications.state.pushReady)notifications.request('presence',{visible:false},true).catch(()=>{});});
 window.addEventListener('online',()=>notifications.retry().catch(()=>{}));
 setInterval(()=>{if(!document.hidden)notifications.sync().catch(()=>{});},20000);
@@ -1466,16 +1560,26 @@ pwa.check();
 const launchUrl=new URL(location.href);
 const invite=launchUrl.searchParams.get('room');
 const tutorialTopic=consumeTutorialLink(launchUrl);
-if(invite){if(roomBook.get(invite.toUpperCase()))openSavedRoom(invite.toUpperCase());else roomSetup();}
+const deviceCode=normalizeDeviceCode(new URLSearchParams(launchUrl.hash.slice(1)).get('geraet'));
+if(launchUrl.hash.startsWith('#geraet='))window.history.replaceState(null,'',launchUrl.pathname+launchUrl.search);
+if(deviceCode)deviceLinkPanel(deviceCode);
+else if(invite){if(savedRoomAccess(invite.toUpperCase()))openSavedRoom(invite.toUpperCase());else roomSetup();}
 else if(tutorialTopic!==null)showTutorial(tutorialTopic);
 
 if(launchUrl.searchParams.get('umzug')==='1')appRecovery();
 
 if(launchUrl.searchParams.has('direct')&&direct.saved){screen='direct';render();}
 
-if(roomBook.entries().length&&screen==='home')pollRoom();
+// At startup include both local and linked rooms in the first status request.
+refreshDeviceLink().catch(()=>{}).finally(()=>{
+ loadingDeviceRooms=false;
+ if(screen==='home')roomPoller.refresh();
+});
+window.addEventListener('focus',()=>refreshDeviceLink().catch(()=>{}));
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshDeviceLink().catch(()=>{});});
+setInterval(()=>{if(!document.hidden&&dialog.open&&dialog.dataset.panel==='device-link'&&deviceLink.local)refreshDeviceLink().catch(()=>{});},5000);
 
-window.addEventListener('storage',event=>{if(event.key==='farbfeld.rooms.v1'&&screen==='home'){refreshSavedRooms();notifications.setRooms(roomBook.entries());roomPoller.refresh();}});
+window.addEventListener('storage',event=>{if(event.key===DEVICE_LINK_KEY){deviceLink.reload();refreshDeviceLink().catch(()=>{});}if(event.key==='farbfeld.rooms.v1'){if(screen==='home'){refreshSavedRooms();notifications.setRooms(roomBook.entries());roomPoller.refresh();}refreshDeviceLink().catch(()=>{});}});
 }
 
 document.addEventListener('toggle',event=>{if(!event.target.isConnected)return;if(event.target.id==='hidden-mine-panel')hiddenMinePanelOpen=event.target.open;if(event.target.id==='objectives-panel')objectivesOpen=event.target.open;if(event.target.id==='battle-map'){battleMapOpen=event.target.open;if(battleMapOpen)requestAnimationFrame(()=>shotMapView.measure(true));}},true);

@@ -99,3 +99,22 @@ test('Features without point awards omit score badges while point-bearing featur
  g.status='playing';g.mines.used[0]=true;assert.match(mineControlsHtml(g),/Luftangriff: −5 Punkte/);
  g.hiddenScores=true;assert.doesNotMatch(mineControlsHtml(g),/feature-reward|−5 Punkte/);
 });
+
+test('A linked room opens the active game without consuming the unread archived result',()=>{
+ const n=new ResultNotice(),context='room:A:guest',linked={linkedDevice:true};
+ const previous={...finished('before'),mode:'room'},current={...finished('new'),mode:'room',status:'playing'};
+ for(const game of [null,current,structuredClone(current)])assert.equal(n.next(game,previous,context,linked),undefined);
+ assert.ok(n.ready(previous,context));
+ assert.ok(n.claim(previous,context),'the trophy can still acknowledge it');
+ assert.equal(n.ready(previous,context),false);
+});
+test('A newly finished linked game presents only its own result, once across reloads',()=>{
+ const n=new ResultNotice(),context='room:A:guest',linked={linkedDevice:true};
+ const previous={...finished('before'),mode:'room'},current={...finished('new'),mode:'room'};
+ assert.equal(n.next(current,previous,context,linked),current);
+ assert.ok(n.claim(current,context));
+ const restored=new ResultNotice([...n.seen]);
+ assert.equal(restored.next(current,previous,context,linked),undefined);
+ assert.equal(restored.ready(previous,context),true);
+ assert.equal(restored.next(current,previous,context),previous);
+});

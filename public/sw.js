@@ -1,9 +1,9 @@
 importScripts('/game/notification-worker.js');
-const VERSION='1.34.7';
+const VERSION='1.35.2';
 const CACHE=`farbfeld-v${VERSION}`;
 const FILES=[
   '/play','/version.json','/game/style.css','/game/app.js',
-  '/game/themes.js','/game/stats.js','/game/room-status.js','/game/room-book.js',
+  '/game/themes.js','/game/stats.js','/game/room-status.js','/game/room-book.js','/game/device-link.js',
   '/game/engine.js','/game/variants.js','/game/variant-ui.js','/game/animation-preview.js',
   '/game/animation-game.js','/game/animation-review.js','/game/animation-playback.js','/game/boards.js',
   '/game/reactions.js','/game/notification-policy.js','/game/notification-worker.js','/game/notifications.js',

@@ -1,6 +1,10 @@
 # Raumstatus, Zuganzeige und Wartezeit
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Räume vom anderen Gerät
+
+Die Startseite fragt nach dem ersten Verbindungsversuch eigene und verknüpfte Räume zusammen ab. Ein Abruf umfasst bis zu 50 Zugänge. Neu hinzugekommene Räume werden sofort geprüft, auch wenn gerade ein Abruf läuft. Sobald seine Antwort vorliegt, folgt die Abfrage der fehlenden Zugänge. Für bereits abgefragte Zugänge gilt ein Mindestabstand von einer Minute. Das gilt auch beim Wechsel zwischen Startseite und **Alle Räume**. **Status aktualisieren** bleibt manuell verfügbar.
 
 ## Offene Züge und Ergebnisse · 1.25.3
 
@@ -150,7 +154,7 @@ Emoji-Effekte in 1.10.0 verändern weder Zugstatus, Anwesenheit, Spieluhr noch A
 
 ## Sammelübersicht und letzte Nutzung ab 1.11.0
 
-Die Startseite zeigt mehrere gespeicherte Räume mit eigenen Zughinweisen; eigene Spielgelegenheiten stehen zuerst. Ein begrenzter Sammelabruf liefert nur kompakte autorisierte Metadaten, keine Blätter oder laufenden Punkte. Höchstens eine automatische Anfrage pro Minute für die gesamte Startseite bei bekannten laufenden Spielen, keine Hintergrund-/Offline-/Idle-Lobby-Schleife. Manuelles „Status aktualisieren“ ist davon getrennt. Der gerade geöffnete Raum verwendet denselben einen adaptiven Scheduler wie zuvor.
+Die Startseite zeigt mehrere gespeicherte Räume mit eigenen Zughinweisen; eigene Spielgelegenheiten stehen zuerst. Ein begrenzter Sammelabruf liefert nur kompakte autorisierte Metadaten, keine Blätter oder laufenden Punkte. Bei bekannten laufenden Spielen aktualisiert sich der Status pro Zugang höchstens einmal pro Minute. Im Hintergrund, offline und bei ausschließlich wartenden Lobbys pausiert die laufende Abfrage. Manuelles „Status aktualisieren“ ist davon getrennt. Der gerade geöffnete Raum verwendet denselben einen adaptiven Scheduler wie zuvor.
 
 Nutzungszeit für die vierzehntägige Bereinigung ist ausdrücklich von Präsenz und dem letzten echten Spielzug für Skip getrennt. Öffnen/Rückkehr und akzeptierte Aktionen verlängern; passive Abfragen, Push und Gerätezustand nicht. Daten, deren Frist nur verstrichen ist, bleiben zugänglich, bis die begrenzte Bereinigung sie tatsächlich entfernt. Andere gespeicherte Zugänge werden durch einen fehlenden/entfernten Raum nicht gesperrt. Legacy-Räume erhalten eine volle Schonfrist.
 

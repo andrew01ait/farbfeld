@@ -1,12 +1,14 @@
 # Farbfeld
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 [**Official Farbfeld website**](https://farbfeld-andrew.endruuu.chatgpt.site/) · [Spiel starten](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Impressum](https://farbfeld-andrew.endruuu.chatgpt.site/impressum)
 
 **Design-Reaktionen:** Nach bestätigten Zügen fliegen gelegentlich eine Pfote, Ente oder ein anderes Motiv deines Designs übers Spielfeld. [Design-Reaktionen](docs/reactions.md#design-reaktionen)
 
-## Farbfeld 1.34.7
+## Farbfeld 1.35.2
+
+Auf einem verknüpften Gerät zeigt **Deine Räume** den Zugstatus automatisch an. Öffnest du einen Raum vom anderen Gerät, siehst du die laufende Partie direkt. Der Pokal öffnet den letzten Endstand. Am Computer bleiben die Felder beim Scrollen quadratisch. [Geräte verbinden](docs/internet-rooms.md#eigene-geräte-verbinden)
 
 Die öffentliche Website erklärt das Spiel und seine Varianten. Sie zeigt das Classic-Brett, einen abspielbaren Beispielzug und vergrößerbare Spielansichten. `/play?anleitung` öffnet die Spielanleitung mit 27 Clips. Links zu Kapiteln öffnen die Anleitung einmal.
 
@@ -16,7 +18,7 @@ Tippe im Spiel auf **Luftangriff**, um deine Freischaltungen und die der Mitspie
 - Wähle Classic, Flusslauf, Mosaik oder Random. Je nach Spielmodus stehen Schatzsuche, Schiffsboni, Aufträge, Entdeckermodus, Farbmischung, versteckte Minen und Luftangriffe zur Wahl.
 - Eigener Zug, vergangene Ergebnisse und Revanchen sind in Spielräumen und der App-Startansicht erreichbar. In den Einstellungen stehen die Versionshinweise.
 
-Die PWA enthält 101 atomar gespeicherte Offline-Dateien. Die Server-Konfiguration für eine eigene Website steht im [Deployment-Guide](deployment.md).
+Die PWA enthält 102 atomar gespeicherte Offline-Dateien. Die Server-Konfiguration für eine eigene Website steht im [Deployment-Guide](deployment.md).
 
 [Priorisierte Spielideen und nächster Planungsschritt](docs/roadmap.md): Battleship zuerst; Challenge-Code ausgeschlossen, vorab platzierte Minen noch offen.
 
@@ -73,6 +75,7 @@ Auf Handys stehen die vier Bretter in einem Zwei-mal-zwei-Raster mit vollständi
 
 
 
+[Version 1.35.2](public/version.json) · [Öffentliche App](https://farbfeld-andrew.endruuu.chatgpt.site/play)
 
 ## Neu 1.17.0: Bonusfelder, Random und gemeinsame Minen
 
@@ -90,7 +93,7 @@ Drei geheime **Bonusfelder** vergeben je +2 an alle ersten Finder desselben Wurf
 
 An installable, offline-ready dice game PWA with solo play, computer opponents, local and online multiplayer, and push notifications.
 
-[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.34.7](public/version.json) · [Documentation](docs/README.md)
+[Play Farbfeld](https://farbfeld-andrew.endruuu.chatgpt.site/play) · [Version 1.35.2](public/version.json) · [Documentation](docs/README.md)
 
 The game interface is in German. Farbfeld needs no user account. It is an independent implementation of the basic rules of *Noch mal!* by Inka and Markus Brand (Schmidt Spiele), using its own interface and assets; this repository is not an official publisher release.
 
@@ -134,6 +137,7 @@ corepack pnpm build
 ```
 
 The tests use synthetic rooms, in-memory/local databases, generated cryptographic keys and local/mock push receivers. They must not send test messages to real players. A successful push-provider response or browser display request is not evidence that a person read a notification.
+Der Build prüft Dokumentation und Versionskonsistenz. Die aktuelle PWA enthält 102 atomar gecachte lokale Dateien, einschließlich QR-Bibliotheken, Designs und Benachrichtigungsmodulen. APIs und Push-Abonnements werden nicht in den Offline-Dateicache gelegt. Kein CDN und keine externen Schriftarten. Die Web-Push-Bibliothek läuft ausschließlich auf dem Server.
 
 ## Source layout
 
@@ -148,7 +152,7 @@ The tests use synthetic rooms, in-memory/local databases, generated cryptographi
 | `tests/` | Rules, API, storage, PWA, Web Push and compatibility regressions |
 | `docs/` | Architecture and feature guides |
 
-The PWA atomically prepares 36 offline assets. <!-- PWA enthält 101 atomar vorbereitete Offline-Dateien. -->
+The PWA atomically prepares 102 offline assets.
 
 ## Deployment
 

@@ -1,6 +1,6 @@
 # Offline-Testprotokoll für zwei Handys
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 ## Animationsvorschau
 

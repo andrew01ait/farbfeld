@@ -1,6 +1,10 @@
 # Public source snapshot
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Public source 1.35.2
+
+The pairing review branch now includes stable desktop board dimensions, a first status request for linked rooms and direct access to active games on the paired device. [Browser checks](responsive-qa.md#spielfeld-und-verknüpfte-räume) used synthetic room responses. The public configuration and example identities remain separate from the hosted application.
 
 ## Public source 1.34.7
 

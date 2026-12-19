@@ -1535,3 +1535,15 @@ dialog[data-panel=animation-game] .modal-head{display:none}
 .app-footer-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px}
 .app-footer-links a,.app-footer-links button{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--ink)}
 .app-footer-links button{text-decoration:underline;text-underline-offset:3px}
+
+/* Account-free device pairing. */
+.device-link-form,.device-link-rooms{display:grid;gap:.55rem;margin:1rem 0}
+.device-link-form :is(button,input),.device-link-actions button,.device-link-card button,.device-link-rooms button{min-height:44px}
+.device-link-card{padding:1rem;border:1px solid currentColor;border-radius:.9rem}
+.device-link-card p,.device-link-rooms p{margin:.5rem 0}
+.device-link-qr{background:#fff;width:max-content;max-width:100%;margin:.65rem auto;border-radius:.4rem;padding:3px}
+.device-link-qr svg{display:block;max-width:100%;height:auto}
+.device-link-code{display:block;text-align:center;overflow-wrap:anywhere;font:700 1rem/1.5 ui-monospace,monospace;letter-spacing:.025em;user-select:all;margin:.6rem 0}
+.device-link-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.45rem;margin-top:.7rem}
+.device-link-rooms h3{margin:.2rem 0}
+.linked-room-tag{display:block;font-weight:650;margin:.2rem 0}

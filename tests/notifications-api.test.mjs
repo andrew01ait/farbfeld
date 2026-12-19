@@ -13,7 +13,7 @@ async function harness(){
  DB.batch=async statements=>{const results=[];for(const statement of statements)results.push(await statement.run());return results;};
  globalThis.__notificationApiTest=env;
  const source=fs.readFileSync('app/api/notifications/route.ts','utf8').replace("import {env} from 'cloudflare:workers';",'const env=globalThis.__notificationApiTest;').replace('../../../lib/notifications.js',pathToFileURL(process.cwd()+'/lib/notifications.js').href).replace('../../../public/game/notification-policy.js',pathToFileURL(process.cwd()+'/public/game/notification-policy.js').href);
- const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href).replace('../../../lib/device-link.js',pathToFileURL(process.cwd()+'/lib/device-link.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const api=await import('data:text/javascript;base64,'+Buffer.from(compiled+'\n// '+crypto.randomUUID()).toString('base64'));
  const headers={'Content-Type':'application/json','Origin':origin,'X-Notification-Device':id,'X-Notification-Key':key};
  const point=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
@@ -92,7 +92,7 @@ test('Raumaktionen planen Push erst nach erfolgreichem Commit; Zustellfehler än
  let source=fs.readFileSync('app/api/rooms/route.ts','utf8').replace("import { env,waitUntil } from 'cloudflare:workers';",'const env=globalThis.__notificationHookEnv;const waitUntil=globalThis.__notificationWait;').replace("import {enqueueRoomNotices,drainPushOutbox} from '../../../lib/notifications.js';",'const enqueueRoomNotices=globalThis.__notificationHook;const drainPushOutbox=async()=>{};');
  for(const file of ['variants','engine','game-info','boards','reactions','room-status'])source=source.replace('../../../public/game/'+file+'.js',pathToFileURL(process.cwd()+'/public/game/'+file+'.js').href);
  source=source.replace('../../../lib/room-presence.js',pathToFileURL(process.cwd()+'/lib/room-presence.js').href);
- const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href).replace('../../../lib/device-link.js',pathToFileURL(process.cwd()+'/lib/device-link.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const {POST}=await import('data:text/javascript;base64,'+Buffer.from(compiled).toString('base64'));
  const post=async(action,version,token='host-secret',extra={})=>{const response=await POST(new Request(origin+'/api/rooms',{method:'POST',headers:{'Content-Type':'application/json','X-Player-Token':token},body:JSON.stringify({action,version,code:'ABCD2345',...extra})}));return {status:response.status,data:await response.json()};};
  assert.equal((await post('roll',0)).status,409);assert.equal(queued.length,0);

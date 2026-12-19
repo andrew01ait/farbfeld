@@ -1,6 +1,6 @@
 # Benachrichtigungen
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 Design-Reaktionen wie Pfote oder Ente erscheinen als Dekoration auf dem Gerät der handelnden Person. Push-Hinweise richten sich nach den dafür vorgesehenen Spielereignissen. [Design-Reaktionen](reactions.md#design-reaktionen)
 
@@ -11,6 +11,8 @@ Die Animationsvorschau in der vollständigen Spielansicht zeigt Toasts, Angriffs
 Die Debug-Zeitleiste erfasst auch Toasts, die durch die nächste Meldung ersetzt werden. Kopierbare Einträge verwenden ausschließlich Meldungstexte aus den Beispielszenen.
 
 ## Glocke bei „Deine Räume“
+
+Bei einem Raum vom verknüpften Gerät bleibt der vorige Endstand ungelesen, bis du ihn tatsächlich öffnest. Die aktuelle Partie kann ihren eigenen Endstand weiterhin einmal automatisch anzeigen. Verknüpfte Zugänge erhalten durch die Statusabfrage keine eigene Push-Zuordnung.
 
 Die Glocke markiert ungesehene Abschlüsse. Beim Antippen öffnet sie **Ergebnisse** mit bis zu 20 auf diesem Gerät gespeicherten Abschlüssen, neueste zuerst. Die Zeilen zeigen Uhrzeit, Datum und eigenen Ausgang. Ältere Ergebnisse ohne gespeicherte Endezeit sind mit **Erfasst** gekennzeichnet. Jeder Eintrag öffnet den passenden Endstand und gilt danach auf diesem Gerät als gesehen. Die Zahl der eigenen offenen Züge steht unter **Deine Räume** und aktualisiert sich nach einer Zugbestätigung. Die Glocke nutzt lokale Partien, den Direkt-Snapshot und den autorisierten Raumindex auch ohne Push-Freigabe.
 

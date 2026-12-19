@@ -1,6 +1,6 @@
 # Abläufe
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 ## Website, Spiel und Impressum öffnen
 
@@ -54,7 +54,7 @@ Am PC erscheint die Zeitleiste nach dem Durchlauf rechts unter **Ablauf prüfen*
 
 ## Rückspiel und eigene Vorbereitung · 1.25.0
 
-Eigener Zug bestätigt → Startseite → unter **Deine Räume** steht die Zahl der Partien, in denen du weiterhin dran bist. Die Glocke öffnet **Ergebnisse** mit den jüngsten 20 gespeicherten Abschlüssen. Jeder Eintrag zeigt Datum, Uhrzeit und den eigenen Ausgang und öffnet seinen Endstand. Wer einen Internet-Raum oder eine Direktpartie erst nach dem Revanche-Start wieder öffnet, sieht das vorige ungesehene Ergebnis automatisch. Durch **Letztes Ergebnis ansehen** kann jede früher beteiligte Person im Raum den Endstand erneut anzeigen.
+Eigener Zug bestätigt → Startseite → unter **Deine Räume** steht die Zahl der Partien, in denen du weiterhin dran bist. Die Glocke öffnet **Ergebnisse** mit den jüngsten 20 gespeicherten Abschlüssen. Jeder Eintrag zeigt Datum, Uhrzeit und den eigenen Ausgang und öffnet seinen Endstand. Ein Raum mit der Kennzeichnung **Vom verknüpften Gerät** öffnet die aktuelle Partie. Beim ursprünglichen Raumzugang und in Direktpartien erscheint das vorige ungesehene Ergebnis nach dem Revanche-Start weiterhin automatisch. Durch **Letztes Ergebnis ansehen** kann jede früher beteiligte Person im Raum den Endstand erneut anzeigen.
 
 Schiffsboni und versteckte Minen wählen → eigene Flotte bestätigen → eigene Minen auslegen und bestätigen → warten, falls noch andere vorbereiten. Beim gemeinsamen Handy wird nach beiden Schritten weitergegeben. In Online- und Direktpartien können sich alle gleichzeitig auf ihren Geräten vorbereiten. Links in der Schusskarte steht Zeile 1–7. Nach einem bestätigten Suchzug zeigt **Schatzsuche** die eigene Nähe, Spur und Historie.
 

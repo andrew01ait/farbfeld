@@ -71,6 +71,13 @@
       "when": 1794177964567,
       "tag": "0009_unique_stryfe",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797460216878,
+      "tag": "0010_paired_devices",
+      "breakpoints": true
     }
   ]
 }

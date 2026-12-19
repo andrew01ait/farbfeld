@@ -1,25 +1,28 @@
 {
   "name": "Farbfeld",
-  "version": "1.34.7",
-  "releaseDate": "2026-12-05",
-  "offlineAssetCount": 101,
+  "version": "1.35.2",
+  "releaseDate": "2026-12-17",
+  "offlineAssetCount": 102,
   "directProtocol": 2,
   "savedGameSchema": 1,
   "releaseNotes": {
-    "1.34.7": {
+    "1.35.2": {
       "highlights": [
-        "Pfote, Ente und andere Designmotive fliegen gelegentlich durchs Spiel."
+        "Verknüpfte Räume zeigen den Zugstatus von selbst und öffnen direkt die laufende Partie.",
+        "Am Computer bleiben die Felder beim Scrollen quadratisch."
       ],
       "details": [
-        "Nach mehreren bestätigten eigenen Zügen kann das Motiv aus deinem gewählten Design vorbeifliegen. Zwischen weiteren Reaktionen liegen mindestens drei Minuten. Bei reduzierter Bewegung bleibt das Motiv stehen."
+        "Die Startseite prüft auch die Räume vom anderen Gerät, sobald die Verbindung steht. Du musst dafür keinen Raum öffnen.",
+        "In diesen Räumen gelangst du direkt zum aktuellen Spiel. Den letzten Endstand findest du über den Pokal oder über die Glocke bei „Deine Räume“.",
+        "Das Spielfeld am Computer behält beim Scrollen seine Größe, auch wenn darüber die Schusskarte geöffnet ist."
       ]
     },
-    "1.34.6": {
+    "1.35.1": {
       "highlights": [
-        "Die Details zum Luftangriff lassen sich auf- und zuklappen."
+        "Gerätecode bleibt beim Einrichten sichtbar."
       ],
       "details": [
-        "Tippe auf die Luftangriff-Karte, um die Tabelle und Angriffsberichte zu sehen. Eingeklappt zeigt die Karte den eigenen Status. Bei einem einsetzbaren Angriff bleibt Ziel wählen erreichbar."
+        "Gerätekopplung läuft beim Öffnen, auch wenn Farbfeld gleichzeitig den Verbindungsstatus aktualisieren möchte."
       ]
     }
   }

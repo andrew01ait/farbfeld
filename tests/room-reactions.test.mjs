@@ -15,7 +15,7 @@ async function harness(t){
  let source=fs.readFileSync('app/api/rooms/route.ts','utf8').replace("import { env,waitUntil } from 'cloudflare:workers';",'const env=globalThis.__roomReactionEnv;const waitUntil=globalThis.__roomReactionWait;');
  for(const file of ['variants','engine','game-info','boards','reactions','room-status'])source=source.replace('../../../public/game/'+file+'.js',pathToFileURL(process.cwd()+'/public/game/'+file+'.js').href);
  for(const file of ['notifications','room-presence'])source=source.replace('../../../lib/'+file+'.js',pathToFileURL(process.cwd()+'/lib/'+file+'.js').href);
- const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
+ const compiled=ts.transpileModule(source.replace('../../../lib/room-retention.js',pathToFileURL(process.cwd()+'/lib/room-retention.js').href).replace('../../../lib/device-link.js',pathToFileURL(process.cwd()+'/lib/device-link.js').href),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;
  const api=await import('data:text/javascript;base64,'+Buffer.from(compiled+'\n// '+crypto.randomUUID()).toString('base64'));
  const members=['host','guest','third'].map(id=>({id,name:id,token:id+'-test-token',features})),game=createGame(members.map(m=>m.name),'room',members.map(m=>m.id));game.gameId='reaction-game';
  const room={members,hostId:'host',createdAt:now,lastActionAt:now,game};sql.prepare('INSERT INTO rooms(code,state,version,expires_at) VALUES(?,?,7,?)').run(code,JSON.stringify(room),now+7*REACTION_TTL);

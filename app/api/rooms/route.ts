@@ -7,8 +7,10 @@ import {REACTION_FEATURE,REACTION_EXTRA_FEATURE,reactionFeature,REACTION_TTL,REA
 import {enqueueRoomNotices,drainPushOutbox} from '../../../lib/notifications.js';
 import {roomSkipStatus,homeRoomStatus} from '../../../public/game/room-status.js';
 import {noteRoomPresence,readRoomPresence} from '../../../lib/room-presence.js';
+import {roomAuthorization,roomGrantCondition,deviceRoomIndex} from '../../../lib/device-link.js';
 import {ROOM_RETENTION,retentionInfo,markRoomUsed,cleanupRooms} from '../../../lib/room-retention.js';
 type Member={id:string;token:string;name:string;features?:string[]};
+type DeviceGrant={linkId:string;recipient:string;tokenHash:string};
 type Room={members:Member[];hostId:string;game:any;lastResult?:any;createdAt:number;lastActionAt?:number;roomName?:string;variants?:Record<string,boolean>;hiddenScores?:boolean;boardId?:string;bonusFields?:boolean;mines?:boolean;rematchOf?:string;lastAbort?:{by:string;gameId:string;round:number}};
 type ReactionRow={id:string;sender_id:string;emoji:string;created_at:number;scale_percent:number;motion:string};
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
@@ -78,13 +80,14 @@ export async function GET(req:Request){
    // A cleanup deadline never hides a row that is still stored.
    const row=await env.DB!.prepare('SELECT state,version,last_used_at,expires_at FROM rooms WHERE code = ?').bind(code).first<{state:string;version:number;last_used_at:number;expires_at:number}>();
    if(!row)return json({error:'Dieser Raum existiert nicht mehr.'},404);
-   const room:Room=JSON.parse(row.state),me=room.members.find(m=>m.token===req.headers.get('X-Player-Token'));
+   const room:Room=JSON.parse(row.state),{member:me,grant}=await roomAuthorization(env.DB!,room,code,req.headers.get('X-Player-Token'));
    if(!me)return json({error:'Bitte tritt dem Raum zuerst bei.'},403);
    const needsClock=needsGameClock(room);
-   if(needsClock||featureHeader!==null&&JSON.stringify(clientFeatures)!==JSON.stringify(me.features||[])){
-    if(featureHeader!==null)me.features=clientFeatures;
+   if(needsClock||!grant&&featureHeader!==null&&JSON.stringify(clientFeatures)!==JSON.stringify(me.features||[])){
+    if(!grant&&featureHeader!==null)me.features=clientFeatures;
     if(needsClock)room.lastActionAt=Date.now();
-    const updated=await env.DB!.prepare('UPDATE rooms SET state = ?, version = version + 1 WHERE code = ? AND version = ?').bind(JSON.stringify(room),code,row.version).run();
+    const guard=roomGrantCondition(grant,code,me.id,Date.now());
+    const updated=await env.DB!.prepare('UPDATE rooms SET state = ?, version = version + 1 WHERE code = ? AND version = ?'+guard.sql).bind(JSON.stringify(room),code,row.version,...guard.args).run();
     if(!updated.meta.changes)continue;
     row.version++;
    }
@@ -96,7 +99,7 @@ export async function GET(req:Request){
   return json({error:'Der Spielraum hat sich gleichzeitig geändert. Bitte kurz warten und erneut prüfen.'},409);
  }catch{return json({error:'Der Spielraum ist gerade nicht erreichbar. Bitte versuche es erneut.'},503);}
 }
-async function sendReaction(code:string,room:Room,version:number,me:Member,body:any){
+async function sendReaction(code:string,room:Room,version:number,me:Member,body:any,grant?:DeviceGrant){
  if(!features(body.features).includes(REACTION_FEATURE))return json({error:'Für Reaktionen bitte Farbfeld aktualisieren.'},409);
  if(!room.game||body.gameId!==room.game.gameId||!validReactionId(body.actionId))return json({error:'Diese Reaktion gehört nicht zur aktuellen Partie.'},409);
  const from=room.members.findIndex(m=>m.id===me.id),value=validateReaction(body,room.members,from),target=value.to==='all'?'all':room.members[value.to].id;
@@ -104,10 +107,10 @@ async function sendReaction(code:string,room:Room,version:number,me:Member,body:
  if(recipients.some(m=>!m.features?.includes(reactionFeature(value.emoji))))return json({error:'Für diese Reaktion bitte die Empfänger-Apps aktualisieren'+(reactionFeature(value.emoji)===REACTION_EXTRA_FEATURE?' (mindestens Version 1.12.0).':'.')},409);
  const existing=await env.DB!.prepare('SELECT sender_id FROM room_reactions WHERE room_code = ? AND id = ?').bind(code,body.actionId).first<{sender_id:string}>();
  if(existing)return existing.sender_id===me.id?json({...view(room,version,me.id),reactionAck:body.actionId}):json({error:'Diese Reaktion ist bereits vergeben.'},409);
- const now=Date.now();
+ const now=Date.now(),guard=roomGrantCondition(grant,code,me.id,now);
  const inserted=await env.DB!.batch([
   env.DB!.prepare('DELETE FROM room_reactions WHERE created_at <= ?').bind(now-REACTION_TTL),
-  env.DB!.prepare('INSERT OR IGNORE INTO room_reactions (id,room_code,game_id,sender_id,target_id,emoji,created_at,scale_percent,motion) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE code = ? AND json_extract(state, \'$.game.gameId\') = ?) AND NOT EXISTS (SELECT 1 FROM room_reactions WHERE room_code = ? AND sender_id = ? AND created_at > ?)').bind(body.actionId,code,room.game.gameId,me.id,target,value.emoji,now,Math.round(value.scale*100),value.motion,code,body.gameId,code,me.id,now-REACTION_INTERVAL),
+  env.DB!.prepare('INSERT OR IGNORE INTO room_reactions (id,room_code,game_id,sender_id,target_id,emoji,created_at,scale_percent,motion) SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE code = ? AND json_extract(state, \'$.game.gameId\') = ?) AND NOT EXISTS (SELECT 1 FROM room_reactions WHERE room_code = ? AND sender_id = ? AND created_at > ?)'+guard.sql).bind(body.actionId,code,room.game.gameId,me.id,target,value.emoji,now,Math.round(value.scale*100),value.motion,code,body.gameId,code,me.id,now-REACTION_INTERVAL,...guard.args),
   env.DB!.prepare('UPDATE rooms SET last_used_at = ?, expires_at = ? WHERE code = ? AND EXISTS (SELECT 1 FROM room_reactions WHERE room_code = ? AND id = ? AND sender_id = ?)').bind(now,now+ROOM_RETENTION,code,code,body.actionId,me.id),
  ]);
  if(!inserted[1].meta.changes){
@@ -130,15 +133,16 @@ export async function POST(req:Request){
    if(!sessions.length)return json({rooms:[]});
    const rows=await env.DB!.prepare('SELECT code,state,version,last_used_at,expires_at FROM rooms WHERE code IN ('+sessions.map(()=>'?').join(',')+')').bind(...sessions.map((m:any)=>m.code)).all<any>();
    const found=new Map(rows.results.map((row:any)=>[row.code,row]));
+   const aliasPlayers=await deviceRoomIndex(env.DB!,sessions);
    const summaries=sessions.map((session:any)=>{
     const row:any=found.get(session.code);if(!row)return {code:session.code,access:'missing'};
-    const room:Room=JSON.parse(row.state),pid=room.members.findIndex(m=>m.token===session.token);if(pid<0)return {code:session.code,access:'denied'};
+    const room:Room=JSON.parse(row.state),pid=room.members.findIndex(m=>m.token===session.token||m.id===aliasPlayers.get(session.code));if(pid<0)return {code:session.code,access:'denied'};
     const member=room.members[pid],game=currentRoomGame(room),ended=game?.status==='finished';
     const results=[game,previousResultFor(room,member.id)].filter(value=>value?.status==='finished').map(value=>gameResultRecord(value,participantIndex(value,member.id))).filter(Boolean);
     return {code:session.code,access:'ok',roomName:room.roomName||'',memberCount:room.members.length,participants:room.members.map(m=>({name:m.name,host:m.id===room.hostId})),gameStatus:game?.status||'lobby',round:game?.round||null,version:row.version,turn:homeRoomStatus(game,member.id),noticeEvent:game&&(ended||homeRoomStatus(game,member.id).kind==='turn')?(ended?game.gameId+':finished':game.gameId+':'+game.round+':turn'):null,...retentionInfo(row),...(results.length?{result:results[0],...(results.length>1?{previousResult:results[1]}:{})}:{})};
    });
    const active=sessions.find((session:any)=>session.code===body.activeCode),activeRow:any=active&&found.get(active.code);let reactionView:any={};
-   if(activeRow){const activeRoom:Room=JSON.parse(activeRow.state),member=activeRoom.members.find(m=>m.token===active.token);if(member)reactionView={reactionRoom:active.code,reactionPlayerId:member.id,reactionGameId:activeRoom.game?.gameId||'',reactions:await recentReactions(active.code,activeRoom,member.id)};}
+   if(activeRow){const activeRoom:Room=JSON.parse(activeRow.state),member=activeRoom.members.find(m=>m.token===active.token||m.id===aliasPlayers.get(active.code));if(member)reactionView={reactionRoom:active.code,reactionPlayerId:member.id,reactionGameId:activeRoom.game?.gameId||'',reactions:await recentReactions(active.code,activeRoom,member.id)};}
    return json({rooms:summaries,...reactionView});
   }
   if(action==='create'){
@@ -160,10 +164,11 @@ export async function POST(req:Request){
   const code=String(body.code??'').toUpperCase().replaceAll(/[^A-Z0-9]/g,'');
   const row=await env.DB!.prepare('SELECT state,version,last_used_at,expires_at FROM rooms WHERE code = ?').bind(code).first<{state:string;version:number;last_used_at:number;expires_at:number}>();
   if(!row)return json({error:'Raum nicht gefunden. Bitte prüfe den Code.'},404);
-  const room:Room=JSON.parse(row.state),previousGame=room.game;let me=room.members.find(m=>m.token===token),extra={};
+  const room:Room=JSON.parse(row.state),previousGame=room.game,authorization=await roomAuthorization(env.DB!,room,code,token),grant=authorization.grant;
+  let me:Member|undefined=authorization.member,extra={};
   const error=clientError(room,clientFeatures);if(error)return json({error},409);
   if(action==='join'){
-   if(me){const used=await markRoomUsed(env.DB!,code);waitUntil(cleanupRooms(env.DB!,{excludeCode:code}).catch(()=>{}));await noteRoomPresence(env.DB!,code,me.id);return json({...view(room,row.version,me.id,used),code,token:me.token,playerId:me.id});}
+   if(me){const used=await markRoomUsed(env.DB!,code);waitUntil(cleanupRooms(env.DB!,{excludeCode:code}).catch(()=>{}));await noteRoomPresence(env.DB!,code,me.id);return json({...view(room,row.version,me.id,used),code,token:grant?token:me.token,playerId:me.id});}
    if(room.game)return json({error:'Die Partie hat schon begonnen.'},409);
    if(room.variants?.battleship&&room.members.length>=2)return json({error:'Schiffsboni sind nur mit genau zwei Personen möglich. Der Gastgeber kann sie vor dem Beitritt ausschalten.'},409);
    if(room.variants?.hiddenMines&&!clientFeatures.includes(HIDDEN_MINES_FEATURE))return json({error:hiddenMinesUpdate},409);
@@ -178,12 +183,12 @@ export async function POST(req:Request){
    me={id:crypto.randomUUID(),token:crypto.randomUUID(),name,features:clientFeatures};room.members.push(me);extra={code,token:me.token,playerId:me.id};
   }else if(action==='hello'||action==='open'){
    if(!me)return json({error:'Dein Zugang zum Raum fehlt.'},403);
-   if(JSON.stringify(clientFeatures)===JSON.stringify(me.features||[])&&!needsGameClock(room)){const used=await markRoomUsed(env.DB!,code);waitUntil(cleanupRooms(env.DB!,{excludeCode:code}).catch(()=>{}));await noteRoomPresence(env.DB!,code,me.id);return json({...view(room,row.version,me.id,used),...(action==='open'?{presence:await readRoomPresence(env.DB!,code,room.members),reactions:clientFeatures.includes(REACTION_FEATURE)?await recentReactions(code,room,me.id):[]}:{})});}
-   me.features=clientFeatures;
+   if((grant||JSON.stringify(clientFeatures)===JSON.stringify(me.features||[]))&&!needsGameClock(room)){const used=await markRoomUsed(env.DB!,code);waitUntil(cleanupRooms(env.DB!,{excludeCode:code}).catch(()=>{}));await noteRoomPresence(env.DB!,code,me.id);return json({...view(room,row.version,me.id,used),...(action==='open'?{presence:await readRoomPresence(env.DB!,code,room.members),reactions:clientFeatures.includes(REACTION_FEATURE)?await recentReactions(code,room,me.id):[]}:{})});}
+   if(!grant)me.features=clientFeatures;
    if(needsGameClock(room))room.lastActionAt=Date.now();
   }else{
    if(!me)return json({error:'Dein Zugang zum Raum fehlt.'},403);
-   if(action==='reaction')return await sendReaction(code,room,row.version,me,body);
+   if(action==='reaction')return await sendReaction(code,room,row.version,me,body,grant);
    if(variantsEnabled(room.game)&&currentRoomActions.includes(action)&&(body.gameId!==room.game.gameId||body.round!==room.game.round))return json({error:'Diese Aktion gehört nicht mehr zur aktuellen Partie oder Runde.'},409);
    if(body.version!==row.version)return json({error:'Der Spielstand hat sich geändert. Bitte versuche es erneut.'},409);
    if(action==='rename'){
@@ -265,7 +270,8 @@ export async function POST(req:Request){
   }
   const now=Date.now();
   if(previousGame?.status==='playing'&&room.game?.status==='finished')room.game=stampFinishedGame(room.game,now);
-  const result=await env.DB!.prepare('UPDATE rooms SET state = ?, version = version + 1, last_used_at = ?, expires_at = ? WHERE code = ? AND version = ?').bind(JSON.stringify(room),now,now+ROOM_RETENTION,code,row.version).run();
+  const guard=roomGrantCondition(grant,code,me!.id,now);
+  const result=await env.DB!.prepare('UPDATE rooms SET state = ?, version = version + 1, last_used_at = ?, expires_at = ? WHERE code = ? AND version = ?'+guard.sql).bind(JSON.stringify(room),now,now+ROOM_RETENTION,code,row.version,...guard.args).run();
   if(!result.meta.changes)return json({error:'Gleichzeitiger Zug. Bitte versuche es erneut.'},409);
   if(['open','hello','join'].includes(action))waitUntil(cleanupRooms(env.DB!,{excludeCode:code}).catch(()=>{}));
   await noteRoomPresence(env.DB!,code,me!.id);

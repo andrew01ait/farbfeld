@@ -1,6 +1,6 @@
 # Spielvarianten für Computer und Menschen
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
 
 Treffer, Fehlschuss, beide Versenkungsrichtungen und der Farbwechsel lassen sich unter **Hilfe & Diagnose → Animationen testen** ausprobieren. [Animationsvorschau](offline-diagnostics.md#animationsvorschau)
 

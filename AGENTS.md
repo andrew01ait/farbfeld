@@ -1,6 +1,10 @@
 # Farbfeld contributor instructions
 
-<!-- farbfeld-version: 1.34.7 -->
+<!-- farbfeld-version: 1.35.2 -->
+
+## Spielfeld und verknüpfte Räume
+
+Am Desktop folgen die Zeilen der Spaltenbreite. Beschränke die höhenabhängige Anpassung auf kurze Querformatansichten mit grobem Zeiger. Prüfe das Scrollen mit geöffneter Schusskarte, Zoom und Einpassen. Verknüpfte Räume brauchen beim ersten Erscheinen eine Statusabfrage. Halte den Minutenabstand pro bereits geprüftem Zugang ein. Zeige frühere Endstände auf dem verknüpften Gerät über Pokal und Glocke an. Markiere sie erst beim Öffnen als gesehen.
 
 ## Design-Reaktionen
 
