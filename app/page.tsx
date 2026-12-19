@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LandingSampleMatch } from "../components/landing-sample-match";
 import { publicSiteUrl } from "../lib/public-site";
 import qrcode from "../public/game/vendor/qrcode.js";
 
@@ -110,6 +111,7 @@ export default function Home() {
   return (
     <>
       <link rel="stylesheet" href="/landing.css" precedence="farbfeld" />
+      <link rel="stylesheet" href="/landing/sample-match.css" precedence="farbfeld" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(gameMetadata) }} />
       <a className="skip-link" href="#inhalt">Zum Inhalt</a>
       <header className="site-header">
@@ -183,6 +185,7 @@ export default function Home() {
               </li>
             </ol>
           </div>
+          <LandingSampleMatch />
         </section>
 
         <section className="modes-section" id="spielmodi" aria-labelledby="modes-title">
